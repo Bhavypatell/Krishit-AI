@@ -1,0 +1,31 @@
+{
+  "project": "Krishit AI Crop Disease Classifier (Planned)",
+  "status": "template-only-not-trained",
+  "architectures": ["MobileNetV2", "EfficientNetB0"],
+  "input_size": [224, 224, 3],
+  "classes": [
+    "tomato_healthy",
+    "tomato_early_blight",
+    "tomato_late_blight",
+    "tomato_bacterial_spot",
+    "tomato_leaf_mold",
+    "potato_healthy",
+    "potato_early_blight",
+    "potato_late_blight",
+    "bell_pepper_healthy",
+    "bell_pepper_bacterial_spot"
+  ],
+  "splits": {
+    "train": 0.7,
+    "validation": 0.15,
+    "internal_test": 0.15,
+    "independent_field_test": "required_separate_collection"
+  },
+  "required_metrics": [
+    "per_class_precision",
+    "per_class_recall",
+    "macro_f1",
+    "confusion_matrix",
+    "field_image_benchmark"
+  ]
+}

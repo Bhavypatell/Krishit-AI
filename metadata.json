@@ -1,0 +1,6 @@
+{
+  "name": "Krishit AI",
+  "description": "Smart Farming. Healthier Crops. Better Tomorrow. AI-powered crop health screening, agricultural libraries, and multilingual farming assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
