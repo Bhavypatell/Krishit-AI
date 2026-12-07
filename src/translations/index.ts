@@ -188,15 +188,65 @@ export interface TranslationDictionary {
   weather: {
     pageTitle: string;
     pageSubtitle: string;
-    demoBannerTitle: string;
+    dataSourceLabel: string;
+    lastUpdated: string;
+    refreshButton: string;
+    refreshing: string;
+    detectLocation: string;
+    detectingLocation: string;
+    searchPlaceholder: string;
+    searchNoResults: string;
+    searchHint: string;
+    savedLocationNote: string;
+    permissionDeniedHint: string;
     temperature: string;
+    feelsLike: string;
     humidity: string;
     rainfall: string;
     windSpeed: string;
+    windDirection: string;
+    cloudCover: string;
+    sunrise: string;
+    sunset: string;
+    uvIndex: string;
     condition: string;
-    guidanceTitle: string;
-    configTitle: string;
-    configBody: string;
+    hourlyTitle: string;
+    hourlySubtitle: string;
+    weeklyTitle: string;
+    weeklySubtitle: string;
+    dayColumn: string;
+    conditionColumn: string;
+    tempRangeColumn: string;
+    rainChanceColumn: string;
+    rainfallColumn: string;
+    windColumn: string;
+    insightsTitle: string;
+    insightsSubtitle: string;
+    modeledSoilTitle: string;
+    modeledSoilBadge: string;
+    cropSelectorTitle: string;
+    cropSelectorSubtitle: string;
+    selectCropLabel: string;
+    suitabilityObservations: string;
+    stressIndicators: string;
+    rainfallConsiderations: string;
+    irrigationConsiderations: string;
+    monitoringSuggestions: string;
+    thresholdsTitle: string;
+    assistantTitle: string;
+    assistantSubtitle: string;
+    assistantPlaceholder: string;
+    assistantSend: string;
+    assistantClear: string;
+    assistantThinking: string;
+    assistantSafetyNote: string;
+    assistantStarterQuestions: string[];
+    errorTitle: string;
+    retryButton: string;
+    dashboardWidgetTitle: string;
+    openFullWeather: string;
+    next24hRain: string;
+    nowLabel: string;
   };
   reports: {
     pageTitle: string;
@@ -434,18 +484,77 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       ],
     },
     weather: {
-      pageTitle: 'Weather & Farming Insights',
-      pageSubtitle: 'Weather-linked crop vigilance and canopy management guidance.',
-      demoBannerTitle: 'Demo Weather Mode — Not Live Telemetry',
+      pageTitle: 'Live Weather & Agricultural Insights',
+      pageSubtitle:
+        'Real-time Open-Meteo forecasts, 24-hour & 7-day outlooks, rule-based crop advisories, and weather-grounded AI guidance.',
+      dataSourceLabel: 'Data source: Open-Meteo',
+      lastUpdated: 'Last updated',
+      refreshButton: 'Refresh',
+      refreshing: 'Refreshing...',
+      detectLocation: 'Use My Location',
+      detectingLocation: 'Detecting...',
+      searchPlaceholder: 'Search city, town, or district (e.g. Anand, Pune, Surat)...',
+      searchNoResults: 'No matching locations found. Try a nearby city or district name.',
+      searchHint: 'Saved automatically for future visits.',
+      savedLocationNote: 'Saved location',
+      permissionDeniedHint: 'Location permission was declined. Use the city search box above to choose your farm location.',
       temperature: 'Temperature',
+      feelsLike: 'Feels like',
       humidity: 'Relative Humidity',
-      rainfall: 'Rainfall (24h)',
+      rainfall: 'Rainfall',
       windSpeed: 'Wind Speed',
+      windDirection: 'Wind Direction',
+      cloudCover: 'Cloud Cover',
+      sunrise: 'Sunrise',
+      sunset: 'Sunset',
+      uvIndex: 'UV Index',
       condition: 'Condition',
-      guidanceTitle: 'Weather-Linked Preventive Crop Guidance',
-      configTitle: 'Future Live Weather API Integration',
-      configBody:
-        'Krishit AI never fabricates live weather readings. To enable real-time regional weather in a future deployment, configure WEATHER_API_KEY and WEATHER_DEFAULT_CITY in your server environment and connect an OpenWeatherMap or IMD weather adapter in backend/routes/api.ts.',
+      hourlyTitle: 'Next 24 Hours Forecast',
+      hourlySubtitle: 'Hourly temperature, weather condition, rain probability, and expected rainfall.',
+      weeklyTitle: '7-Day Weather Outlook',
+      weeklySubtitle: 'Daily temperature range, precipitation probability, total rainfall, and peak wind speed.',
+      dayColumn: 'Day & Date',
+      conditionColumn: 'Condition',
+      tempRangeColumn: 'Min / Max',
+      rainChanceColumn: 'Rain Prob.',
+      rainfallColumn: 'Rainfall',
+      windColumn: 'Max Wind',
+      insightsTitle: 'Agricultural Weather Intelligence',
+      insightsSubtitle:
+        'Rule-based field guidance derived directly from live Open-Meteo atmospheric variables and modeled surface soil data.',
+      modeledSoilTitle: 'Modeled Surface Soil Estimates',
+      modeledSoilBadge: 'Model Estimate · Not Field Sensor',
+      cropSelectorTitle: 'Crop-Specific Weather Insights',
+      cropSelectorSubtitle:
+        'Select a crop to evaluate current and 24-hour weather against ICAR/FAO temperature, humidity, and rainfall thresholds.',
+      selectCropLabel: 'Select crop for weather analysis',
+      suitabilityObservations: 'Weather Suitability Observations',
+      stressIndicators: 'Potential Environmental Stress Indicators',
+      rainfallConsiderations: 'Rainfall Considerations',
+      irrigationConsiderations: 'General Irrigation Considerations',
+      monitoringSuggestions: 'Preventive Monitoring Suggestions',
+      thresholdsTitle: 'Agronomic Thresholds Used',
+      assistantTitle: 'AI Weather & Crop Assistant',
+      assistantSubtitle:
+        'Ask about today’s live weather, rainfall timing, humidity, or weekly field planning in English, Gujarati, or Hindi.',
+      assistantPlaceholder: 'Ask about this location’s weather and crop care...',
+      assistantSend: 'Ask',
+      assistantClear: 'Clear',
+      assistantThinking: 'Reviewing live Open-Meteo forecast for your question...',
+      assistantSafetyNote:
+        'Grounded in live Open-Meteo data shown on this page. Forecasts carry uncertainty and never substitute for field inspection or KVK verification.',
+      assistantStarterQuestions: [
+        'Will rain affect my crop today?',
+        "Is today's humidity favourable for fungal disease development?",
+        'Should I monitor my tomato plants after this weather?',
+        "Explain this week's weather in Gujarati.",
+      ],
+      errorTitle: 'Unable to Load Live Weather',
+      retryButton: 'Retry Weather Fetch',
+      dashboardWidgetTitle: 'Live Field Weather',
+      openFullWeather: 'Open Weather & Insights',
+      next24hRain: '24h Rain Chance',
+      nowLabel: 'Now',
     },
     reports: {
       pageTitle: 'Reports & Export',
@@ -682,18 +791,77 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       ],
     },
     weather: {
-      pageTitle: 'હવામાન અને ખેતી માર્ગદર્શન',
-      pageSubtitle: 'હવામાન આધારિત પાક સાવચેતી અને ખેતી આયોજન.',
-      demoBannerTitle: 'ડેમો હવામાન મોડ — જીવંત ડેટા નથી',
+      pageTitle: 'જીવંત હવામાન અને કૃષિ માર્ગદર્શન',
+      pageSubtitle:
+        'Open-Meteo દ્વારા જીવંત હવામાન, ૨૪ કલાક અને ૭ દિવસની આગાહી, પાક મુજબ સલાહ અને AI હવામાન સહાયક.',
+      dataSourceLabel: 'ડેટા સ્ત્રોત: Open-Meteo',
+      lastUpdated: 'છેલ્લે અપડેટ',
+      refreshButton: 'તાજું કરો',
+      refreshing: 'અપડેટ થઈ રહ્યું છે...',
+      detectLocation: 'મારું સ્થાન શોધો',
+      detectingLocation: 'સ્થાન શોધી રહ્યા છીએ...',
+      searchPlaceholder: 'શહેર અથવા જિલ્લો શોધો (જેમ કે Anand, Surat, Rajkot)...',
+      searchNoResults: 'કોઈ મેળ ખાતું સ્થાન મળ્યું નથી. નજીકના શહેરનું નામ લખો.',
+      searchHint: 'ભવિષ્યની મુલાકાત માટે સ્થાન આપમેળે સાચવવામાં આવે છે.',
+      savedLocationNote: 'સાચવેલ સ્થાન',
+      permissionDeniedHint: 'સ્થાન પરવાનગી નામંજૂર થઈ છે. ઉપરના સર્ચ બોક્સમાંથી તમારું શહેર પસંદ કરો.',
       temperature: 'તાપમાન',
-      humidity: 'ભેજનું પ્રમાણ',
-      rainfall: 'વરસાદ (૨૪ કલાક)',
+      feelsLike: 'અનુભવાતું તાપમાન',
+      humidity: 'સાપેક્ષ ભેજ',
+      rainfall: 'વરસાદ',
       windSpeed: 'પવનની ઝડપ',
+      windDirection: 'પવનની દિશા',
+      cloudCover: 'વાદળ આવરણ',
+      sunrise: 'સૂર્યોદય',
+      sunset: 'સૂર્યાસ્ત',
+      uvIndex: 'UV ઇન્ડેક્સ',
       condition: 'હવામાન સ્થિતિ',
-      guidanceTitle: 'હવામાન આધારિત પાક કાળજી સલાહ',
-      configTitle: 'ભવિષ્યમાં લાઇવ હવામાન API જોડાણ',
-      configBody:
-        'કૃષિત AI ક્યારેય ખોટા લાઇવ હવામાન આંકડા બતાવતું નથી. લાઇવ હવામાન માટે સર્વરમાં WEATHER_API_KEY સેટ કરીને હવામાન પ્રોવાઇડર જોડી શકાય છે.',
+      hourlyTitle: 'આગામી ૨૪ કલાકની આગાહી',
+      hourlySubtitle: 'કલાક મુજબ તાપમાન, હવામાન, વરસાદની શક્યતા અને અંદાજિત વરસાદ.',
+      weeklyTitle: '૭ દિવસની હવામાન આગાહી',
+      weeklySubtitle: 'દૈનિક ન્યૂનતમ/મહત્તમ તાપમાન, વરસાદની સંભાવના, કુલ વરસાદ અને પવનની ઝડપ.',
+      dayColumn: 'દિવસ અને તારીખ',
+      conditionColumn: 'સ્થિતિ',
+      tempRangeColumn: 'ન્યૂનતમ / મહત્તમ',
+      rainChanceColumn: 'વરસાદ શક્યતા',
+      rainfallColumn: 'વરસાદ',
+      windColumn: 'મહત્તમ પવન',
+      insightsTitle: 'કૃષિ હવામાન વિશ્લેષણ',
+      insightsSubtitle:
+        'જીવંત Open-Meteo આંકડા અને મોડેલ આધારિત જમીન માહિતી પરથી તૈયાર નિયમ-આધારિત ખેતી સલાહ.',
+      modeledSoilTitle: 'મોડેલ આધારિત સપાટી જમીન અંદાજ',
+      modeledSoilBadge: 'મોડેલ અંદાજ · ખેતર સેન્સર નથી',
+      cropSelectorTitle: 'પાક મુજબ હવામાન સલાહ',
+      cropSelectorSubtitle:
+        'ICAR/FAO તાપમાન, ભેજ અને વરસાદના ધોરણો મુજબ આજના હવામાનની અસર જાણવા પાક પસંદ કરો.',
+      selectCropLabel: 'હવામાન વિશ્લેષણ માટે પાક પસંદ કરો',
+      suitabilityObservations: 'હવામાન અનુકૂળતા અવલોકનો',
+      stressIndicators: 'સંભવિત પર્યાવરણીય તાણના સંકેતો',
+      rainfallConsiderations: 'વરસાદ સંબંધિત બાબતો',
+      irrigationConsiderations: 'સામાન્ય પિયત માર્ગદર્શન',
+      monitoringSuggestions: 'સાવચેતી તપાસ સૂચનો',
+      thresholdsTitle: 'ઉપયોગમાં લેવાયેલા કૃષિ માપદંડો',
+      assistantTitle: 'AI હવામાન અને પાક સહાયક',
+      assistantSubtitle:
+        'આજના જીવંત હવામાન, વરસાદ, ભેજ અથવા સાપ્તાહિક આયોજન વિશે ગુજરાતી, હિન્દી કે અંગ્રેજીમાં પૂછો.',
+      assistantPlaceholder: 'આજના હવામાન અને પાક કાળજી વિશે પ્રશ્ન લખો...',
+      assistantSend: 'પૂછો',
+      assistantClear: 'સાફ કરો',
+      assistantThinking: 'તમારા પ્રશ્ન માટે જીવંત Open-Meteo હવામાન ચકાસી રહ્યા છીએ...',
+      assistantSafetyNote:
+        'આ પેજ પર દર્શાવેલ જીવંત Open-Meteo ડેટા પર આધારિત. આગાહીમાં ફેરફાર શક્ય છે; ખેતરના નિર્ણય માટે KVK ની સલાહ લો.',
+      assistantStarterQuestions: [
+        'શું આજના વરસાદથી મારા પાક પર અસર થશે?',
+        'શું આજનો ભેજ ફૂગજન્ય રોગોના વિકાસ માટે અનુકૂળ છે?',
+        'આ હવામાન પછી મારે ટામેટાના છોડની તપાસ કરવી જોઈએ?',
+        'આ અઠવાડિયાનું હવામાન ગુજરાતીમાં સમજાવો.',
+      ],
+      errorTitle: 'જીવંત હવામાન લોડ થઈ શક્યું નથી',
+      retryButton: 'ફરી પ્રયાસ કરો',
+      dashboardWidgetTitle: 'જીવંત ખેતર હવામાન',
+      openFullWeather: 'સંપૂર્ણ હવામાન જુઓ',
+      next24hRain: '૨૪ કલાક વરસાદ શક્યતા',
+      nowLabel: 'અત્યારે',
     },
     reports: {
       pageTitle: 'અહેવાલો અને નિકાસ',
@@ -930,18 +1098,77 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
       ],
     },
     weather: {
-      pageTitle: 'मौसम एवं खेती अंतर्दृष्टि',
-      pageSubtitle: 'मौसम से जुड़ी फसल सतर्कता और खेत प्रबंधन मार्गदर्शन।',
-      demoBannerTitle: 'डेमो मौसम मोड — लाइव डेटा नहीं',
+      pageTitle: 'लाइव मौसम एवं कृषि अंतर्दृष्टि',
+      pageSubtitle:
+        'Open-Meteo से वास्तविक समय का मौसम, 24 घंटे व 7 दिन का पूर्वानुमान, फसल-वार सलाह और AI मौसम सहायक।',
+      dataSourceLabel: 'डेटा स्रोत: Open-Meteo',
+      lastUpdated: 'अंतिम अपडेट',
+      refreshButton: 'रिफ्रेश करें',
+      refreshing: 'अपडेट हो रहा है...',
+      detectLocation: 'मेरा स्थान पता करें',
+      detectingLocation: 'स्थान खोज रहे हैं...',
+      searchPlaceholder: 'शहर या जिला खोजें (जैसे Anand, Pune, Nashik)...',
+      searchNoResults: 'कोई मिलता-जुलता स्थान नहीं मिला। किसी नजदीकी शहर का नाम लिखें।',
+      searchHint: 'भविष्य के लिए चयनित स्थान स्वतः सहेजा जाता है।',
+      savedLocationNote: 'सहेजा गया स्थान',
+      permissionDeniedHint: 'लोकेशन अनुमति अस्वीकार की गई। ऊपर शहर खोज बॉक्स से अपना स्थान चुनें।',
       temperature: 'तापमान',
+      feelsLike: 'महसूस तापमान',
       humidity: 'सापेक्ष आर्द्रता',
-      rainfall: 'वर्षा (24 घंटे)',
+      rainfall: 'वर्षा',
       windSpeed: 'हवा की गति',
+      windDirection: 'हवा की दिशा',
+      cloudCover: 'बादल आवरण',
+      sunrise: 'सूर्योदय',
+      sunset: 'सूर्यास्त',
+      uvIndex: 'UV इंडेक्स',
       condition: 'मौसम स्थिति',
-      guidanceTitle: 'मौसम आधारित निवारक फसल मार्गदर्शन',
-      configTitle: 'भविष्य का लाइव मौसम API एकीकरण',
-      configBody:
-        'कृषित AI कभी भी काल्पनिक लाइव मौसम आंकड़े नहीं दिखाता। वास्तविक मौसम डेटा के लिए सर्वर में WEATHER_API_KEY कॉन्फ़िगर कर मौसम सेवा जोड़ें।',
+      hourlyTitle: 'अगले 24 घंटों का पूर्वानुमान',
+      hourlySubtitle: 'प्रति घंटे तापमान, मौसम स्थिति, बारिश की संभावना और अनुमानित वर्षा।',
+      weeklyTitle: '7-दिवसीय मौसम पूर्वानुमान',
+      weeklySubtitle: 'दैनिक न्यूनतम/अधिकतम तापमान, वर्षा संभावना, कुल वर्षा और अधिकतम हवा की गति।',
+      dayColumn: 'दिन और तारीख',
+      conditionColumn: 'स्थिति',
+      tempRangeColumn: 'न्यूनतम / अधिकतम',
+      rainChanceColumn: 'वर्षा संभावना',
+      rainfallColumn: 'वर्षा',
+      windColumn: 'अधिकतम हवा',
+      insightsTitle: 'कृषि मौसम विश्लेषण',
+      insightsSubtitle:
+        'लाइव Open-Meteo आंकड़ों और मॉडल आधारित सतही मिट्टी अनुमान पर आधारित नियम-आधारित खेती सलाह।',
+      modeledSoilTitle: 'मॉडल आधारित सतही मिट्टी अनुमान',
+      modeledSoilBadge: 'मॉडल अनुमान · खेत सेंसर नहीं',
+      cropSelectorTitle: 'फसल-विशिष्ट मौसम अंतर्दृष्टि',
+      cropSelectorSubtitle:
+        'ICAR/FAO तापमान, आर्द्रता और वर्षा मानकों के अनुसार मौसम का मूल्यांकन करने के लिए फसल चुनें।',
+      selectCropLabel: 'मौसम विश्लेषण के लिए फसल चुनें',
+      suitabilityObservations: 'मौसम उपयुक्तता अवलोकन',
+      stressIndicators: 'संभावित पर्यावरणीय तनाव संकेत',
+      rainfallConsiderations: 'वर्षा संबंधी विचार',
+      irrigationConsiderations: 'सामान्य सिंचाई मार्गदर्शन',
+      monitoringSuggestions: 'निवारक निगरानी सुझाव',
+      thresholdsTitle: 'प्रयुक्त कृषि मानक',
+      assistantTitle: 'AI मौसम एवं फसल सहायक',
+      assistantSubtitle:
+        'आज के लाइव मौसम, बारिश, आर्द्रता या साप्ताहिक योजना के बारे में हिन्दी, गुजराती या अंग्रेजी में पूछें।',
+      assistantPlaceholder: 'इस स्थान के मौसम और फसल देखभाल के बारे में पूछें...',
+      assistantSend: 'पूछें',
+      assistantClear: 'साफ़ करें',
+      assistantThinking: 'आपके प्रश्न के लिए लाइव Open-Meteo डेटा की समीक्षा कर रहे हैं...',
+      assistantSafetyNote:
+        'इस पेज पर दिखाए गए लाइव Open-Meteo डेटा पर आधारित। मौसम पूर्वानुमान बदल सकते हैं; खेत के निर्णय के लिए KVK से सलाह लें।',
+      assistantStarterQuestions: [
+        'क्या आज बारिश से मेरी फसल प्रभावित होगी?',
+        'क्या आज की नमी फफूंद रोगों के विकास के लिए अनुकूल है?',
+        'इस मौसम के बाद क्या मुझे टमाटर के पौधों की निगरानी करनी चाहिए?',
+        'इस सप्ताह का मौसम हिन्दी में समझाएँ।',
+      ],
+      errorTitle: 'लाइव मौसम लोड नहीं हो सका',
+      retryButton: 'पुनः प्रयास करें',
+      dashboardWidgetTitle: 'लाइव खेत मौसम',
+      openFullWeather: 'मौसम एवं सलाह खोलें',
+      next24hRain: '24 घंटे बारिश संभावना',
+      nowLabel: 'अभी',
     },
     reports: {
       pageTitle: 'रिपोर्ट्स और निर्यात',

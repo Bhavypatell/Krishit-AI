@@ -6,12 +6,21 @@ import type {
   CropCategory,
   LanguageCode,
   ScanSupportedCropId,
-  WeatherInsightData,
+  WeatherContextForAssistant,
+  WeatherCropId,
 } from '../../shared/types.ts';
+import { WEATHER_CROP_IDS } from '../../shared/weatherIntelligence.ts';
 import { dbRepository } from '../database/repository.ts';
 import { isGeminiConfigured } from '../ai/geminiClient.ts';
 import { analyzeCropLeafImage } from '../ai/cropScreeningService.ts';
 import { generateFarmingAssistantReply } from '../ai/assistantService.ts';
+import {
+  DEFAULT_WEATHER_LOCATION,
+  fetchLiveWeatherForecast,
+  reverseGeocodeLocation,
+  searchWeatherLocations,
+  WeatherServiceError,
+} from '../weather/openMeteoService.ts';
 import {
   createRateLimiter,
   resolveConfinedUploadPath,
@@ -28,52 +37,113 @@ const CROP_LABELS: Record<ScanSupportedCropId, string> = {
 };
 
 const CROP_CATEGORIES: CropCategory[] = ['Cereals', 'Pulses', 'Vegetables', 'Fruits', 'Cash Crops'];
+const VALID_WEATHER_CROPS = new Set<string>(WEATHER_CROP_IDS);
 
-function getWeatherInsight(): WeatherInsightData {
-  const weatherKey = process.env.WEATHER_API_KEY?.trim();
-  const hasLiveKey = Boolean(weatherKey && weatherKey.length > 0);
-  const defaultLocation = process.env.WEATHER_DEFAULT_CITY?.trim() || 'Anand, Gujarat (Demo Location)';
+function sanitizeFiniteNumber(val: unknown): number | null {
+  return typeof val === 'number' && Number.isFinite(val) ? val : null;
+}
 
-  // Never fabricate live readings; clearly label demo snapshot when no weather provider key is configured.
+function sanitizeWeatherContext(raw: unknown): WeatherContextForAssistant | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const obj = raw as Record<string, unknown>;
+  const currentRaw = obj.current as Record<string, unknown> | undefined;
+  const next24Raw = obj.next_24h_summary as Record<string, unknown> | undefined;
+  if (!currentRaw || typeof currentRaw !== 'object' || !next24Raw || typeof next24Raw !== 'object') {
+    return undefined;
+  }
+
+  const temp = sanitizeFiniteNumber(currentRaw.temperature_c);
+  const feels = sanitizeFiniteNumber(currentRaw.feels_like_c);
+  const humidity = sanitizeFiniteNumber(currentRaw.humidity_percent);
+  const wind = sanitizeFiniteNumber(currentRaw.wind_speed_kmh);
+  const rain = sanitizeFiniteNumber(currentRaw.rainfall_mm);
+  const cloud = sanitizeFiniteNumber(currentRaw.cloud_cover_percent);
+  const min24 = sanitizeFiniteNumber(next24Raw.min_temp_c);
+  const max24 = sanitizeFiniteNumber(next24Raw.max_temp_c);
+  const rain24 = sanitizeFiniteNumber(next24Raw.total_expected_rainfall_mm);
+  const humidHours = sanitizeFiniteNumber(next24Raw.hours_above_80_humidity);
+
+  if (
+    temp === null ||
+    feels === null ||
+    humidity === null ||
+    wind === null ||
+    rain === null ||
+    cloud === null ||
+    min24 === null ||
+    max24 === null ||
+    rain24 === null ||
+    humidHours === null
+  ) {
+    return undefined;
+  }
+
+  const selectedCropRaw = sanitizeText(obj.selected_crop_id, 30);
+  const selectedCropId = VALID_WEATHER_CROPS.has(selectedCropRaw)
+    ? (selectedCropRaw as WeatherCropId)
+    : undefined;
+
+  const dailySummary = Array.isArray(obj.daily_7d_summary)
+    ? obj.daily_7d_summary
+        .slice(0, 7)
+        .map((item) => {
+          if (!item || typeof item !== 'object') return null;
+          const d = item as Record<string, unknown>;
+          const dMin = sanitizeFiniteNumber(d.temp_min_c);
+          const dMax = sanitizeFiniteNumber(d.temp_max_c);
+          const dRain = sanitizeFiniteNumber(d.rainfall_sum_mm);
+          const dWind = sanitizeFiniteNumber(d.wind_speed_max_kmh);
+          if (dMin === null || dMax === null || dRain === null || dWind === null) return null;
+          return {
+            date: sanitizeText(d.date, 20),
+            condition: sanitizeText(d.condition, 60),
+            temp_min_c: dMin,
+            temp_max_c: dMax,
+            rain_probability_max_percent: sanitizeFiniteNumber(d.rain_probability_max_percent),
+            rainfall_sum_mm: dRain,
+            wind_speed_max_kmh: dWind,
+          };
+        })
+        .filter((d): d is NonNullable<typeof d> => d !== null)
+    : [];
+
+  const soilRaw = obj.modeled_soil as Record<string, unknown> | undefined;
+  const modeledSoil =
+    soilRaw && typeof soilRaw === 'object'
+      ? {
+          surface_temperature_0cm_c: sanitizeFiniteNumber(soilRaw.surface_temperature_0cm_c),
+          surface_moisture_percent: sanitizeFiniteNumber(soilRaw.surface_moisture_percent),
+        }
+      : undefined;
+
   return {
-    mode: 'demo',
-    provider_configured: hasLiveKey,
-    location: defaultLocation,
-    observed_at: 'Sample Snapshot — Not Live Telemetry',
-    temperature_c: 26,
-    humidity_percent: 78,
-    rainfall_mm: 4.2,
-    wind_speed_kmh: 11,
-    condition: 'Partly Cloudy & Humid (Demo Reference)',
-    disclaimer: hasLiveKey
-      ? 'A weather API key environment variable is detected, but no external live weather provider adapter is enabled in this build yet. Values shown are illustrative demo figures.'
-      : 'Demo Mode: No live weather API key is configured. The readings displayed here are static educational sample figures to demonstrate weather-linked crop advisories, not live local weather.',
-    farming_guidance: [
-      {
-        title: 'High Humidity & Foliar Disease Scouting',
-        category: 'Disease Vigilance',
-        advice:
-          'When relative humidity exceeds 75% alongside mild temperatures, inspect lower Tomato and Potato leaves early in the morning for blight or leaf mold indicators.',
-      },
-      {
-        title: 'Morning Root-Zone Irrigation',
-        category: 'Irrigation Timing',
-        advice:
-          'Irrigate at the root zone before 9:00 AM rather than evening hours so canopies dry quickly and avoid prolonged overnight leaf wetness.',
-      },
-      {
-        title: 'Post-Shower Field Hygiene',
-        category: 'Field Operations',
-        advice:
-          'Wait until foliage dries completely after rain or heavy dew before pruning, staking, or harvesting Bell Pepper and Tomato rows to reduce bacterial splash transfer.',
-      },
-      {
-        title: 'Light Wind & Canopy Ventilation',
-        category: 'Protected Crops',
-        advice:
-          'Open side vents in polyhouses during calm, humid mornings to maintain steady air exchange and reduce condensation on leaf undersides.',
-      },
-    ],
+    location_name: sanitizeText(obj.location_name, 120) || 'Selected Location',
+    observed_time: sanitizeText(obj.observed_time, 40),
+    timezone: sanitizeText(obj.timezone, 50) || 'auto',
+    selected_crop_id: selectedCropId,
+    selected_crop_name: sanitizeText(obj.selected_crop_name, 40) || undefined,
+    current: {
+      temperature_c: temp,
+      feels_like_c: feels,
+      condition: sanitizeText(currentRaw.condition, 60) || 'Unknown',
+      humidity_percent: humidity,
+      wind_speed_kmh: wind,
+      wind_direction: sanitizeText(currentRaw.wind_direction, 30) || 'N/A',
+      rainfall_mm: rain,
+      cloud_cover_percent: cloud,
+      uv_index: sanitizeFiniteNumber(currentRaw.uv_index),
+      sunrise: sanitizeText(currentRaw.sunrise, 30) || null,
+      sunset: sanitizeText(currentRaw.sunset, 30) || null,
+    },
+    next_24h_summary: {
+      min_temp_c: min24,
+      max_temp_c: max24,
+      max_rain_probability_percent: sanitizeFiniteNumber(next24Raw.max_rain_probability_percent),
+      total_expected_rainfall_mm: rain24,
+      hours_above_80_humidity: humidHours,
+    },
+    daily_7d_summary: dailySummary,
+    modeled_soil: modeledSoil,
   };
 }
 
@@ -162,7 +232,7 @@ export function createApiRouter(): express.Router {
       status: 'ok',
       service: 'Krishit AI Backend API',
       gemini_configured: isGeminiConfigured(),
-      weather_configured: Boolean(process.env.WEATHER_API_KEY?.trim()),
+      weather_configured: true,
       storage_mode: dbRepository.storageMode,
       timestamp: new Date().toISOString(),
     };
@@ -385,6 +455,7 @@ export function createApiRouter(): express.Router {
       language?: unknown;
       history?: unknown;
       scanId?: unknown;
+      weatherContext?: unknown;
     };
 
     const message = sanitizeText(body?.message, 1500);
@@ -416,6 +487,7 @@ export function createApiRouter(): express.Router {
 
     const scanId = sanitizeText(body?.scanId, 60);
     const scanContext = scanId ? dbRepository.getScanById(scanId) : undefined;
+    const weatherContext = sanitizeWeatherContext(body?.weatherContext);
 
     try {
       const structured = await generateFarmingAssistantReply({
@@ -423,6 +495,7 @@ export function createApiRouter(): express.Router {
         language,
         history,
         scanContext,
+        weatherContext,
       });
 
       const payload: AssistantReplyPayload = {
@@ -488,9 +561,120 @@ export function createApiRouter(): express.Router {
     });
   });
 
-  // 13. Weather insights (transparent Demo Mode unless configured)
-  router.get('/weather', (_req, res) => {
-    res.json(getWeatherInsight());
+  // 13. Live Weather Forecast via Open-Meteo (with 15-minute cache; never returns fake fallback data)
+  router.get('/weather', async (req, res) => {
+    const hasLat = typeof req.query.lat === 'string' && req.query.lat.trim().length > 0;
+    const hasLon = typeof req.query.lon === 'string' && req.query.lon.trim().length > 0;
+
+    let latitude = DEFAULT_WEATHER_LOCATION.latitude;
+    let longitude = DEFAULT_WEATHER_LOCATION.longitude;
+    let name = sanitizeText(req.query.name, 100) || DEFAULT_WEATHER_LOCATION.name;
+    let admin1 = sanitizeText(req.query.admin1, 100) || (hasLat ? undefined : DEFAULT_WEATHER_LOCATION.admin1);
+    let country = sanitizeText(req.query.country, 80) || (hasLat ? undefined : DEFAULT_WEATHER_LOCATION.country);
+    const sourceRaw = sanitizeText(req.query.source, 20);
+    const source: 'geolocation' | 'search' | 'default' =
+      sourceRaw === 'geolocation' || sourceRaw === 'search' || sourceRaw === 'default'
+        ? sourceRaw
+        : hasLat
+          ? 'search'
+          : 'default';
+
+    if (hasLat || hasLon) {
+      if (!hasLat || !hasLon) {
+        res.status(400).json({
+          error: 'Both lat and lon query parameters are required when specifying coordinates.',
+          code: 'WEATHER_INVALID_LOCATION',
+        });
+        return;
+      }
+      latitude = Number(req.query.lat);
+      longitude = Number(req.query.lon);
+      if (!sanitizeText(req.query.name, 100)) {
+        name = '';
+      }
+    }
+
+    const bypassCache = req.query.refresh === 'true' || req.query.refresh === '1';
+
+    try {
+      const forecast = await fetchLiveWeatherForecast({
+        latitude,
+        longitude,
+        name: name || undefined,
+        admin1: admin1 || undefined,
+        country: country || undefined,
+        source,
+        bypassCache,
+      });
+      res.json(forecast);
+    } catch (err) {
+      if (err instanceof WeatherServiceError) {
+        res.status(err.status).json({ error: err.message, code: err.code });
+        return;
+      }
+      res.status(503).json({
+        error: 'Unable to retrieve live weather data from Open-Meteo. Please try again.',
+        code: 'WEATHER_API_UNAVAILABLE',
+      });
+    }
+  });
+
+  // 13b. Live City Search via Open-Meteo Geocoding API
+  router.get('/weather/search', async (req, res) => {
+    const q = sanitizeText(req.query.q, 100);
+    if (q.length < 2) {
+      res.status(400).json({
+        error: 'Enter at least 2 characters to search for a city or region.',
+        code: 'WEATHER_INVALID_LOCATION',
+      });
+      return;
+    }
+
+    try {
+      const results = await searchWeatherLocations(q);
+      res.json({
+        query: q,
+        results,
+        data_source: 'Open-Meteo',
+      });
+    } catch (err) {
+      if (err instanceof WeatherServiceError) {
+        res.status(err.status).json({ error: err.message, code: err.code });
+        return;
+      }
+      res.status(503).json({
+        error: 'Unable to reach Open-Meteo geocoding search right now. Please try again.',
+        code: 'WEATHER_API_UNAVAILABLE',
+      });
+    }
+  });
+
+  // 13c. Reverse Geocode Coordinates for Browser Geolocation
+  router.get('/weather/reverse', async (req, res) => {
+    const lat = Number(req.query.lat);
+    const lon = Number(req.query.lon);
+
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+      res.status(400).json({
+        error: 'Valid numeric lat and lon parameters are required.',
+        code: 'WEATHER_INVALID_LOCATION',
+      });
+      return;
+    }
+
+    try {
+      const location = await reverseGeocodeLocation(lat, lon);
+      res.json({ location });
+    } catch (err) {
+      if (err instanceof WeatherServiceError) {
+        res.status(err.status).json({ error: err.message, code: err.code });
+        return;
+      }
+      res.status(503).json({
+        error: 'Unable to resolve city name for detected coordinates.',
+        code: 'WEATHER_API_UNAVAILABLE',
+      });
+    }
   });
 
   // 14. Safely serve persisted local upload images with strict path confinement

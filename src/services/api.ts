@@ -5,13 +5,16 @@ import type {
   CropInfo,
   CropScan,
   DiseaseClass,
+  GeocodingSearchResult,
   LanguageCode,
+  LiveWeatherPayload,
   ModelVersion,
   ReportSummary,
   ScanFeedback,
   ScanSupportedCropId,
   ScreeningResult,
-  WeatherInsightData,
+  WeatherContextForAssistant,
+  WeatherLocation,
 } from '../../shared/types.ts';
 
 export type ApiError = Error & {
@@ -155,6 +158,7 @@ export const krishitApi = {
     language: LanguageCode;
     history: Array<{ role: 'user' | 'assistant'; content: string }>;
     scanId?: string;
+    weatherContext?: WeatherContextForAssistant;
   }) =>
     apiFetch<AssistantReplyPayload>('/api/assistant', {
       method: 'POST',
@@ -172,5 +176,34 @@ export const krishitApi = {
   getModelInfo: () =>
     apiFetch<{ models: ModelVersion[]; separation_notice: string }>('/api/model/info'),
 
-  getWeather: () => apiFetch<WeatherInsightData>('/api/weather'),
+  getLiveWeather: (params: {
+    latitude: number;
+    longitude: number;
+    name?: string;
+    admin1?: string;
+    country?: string;
+    source?: WeatherLocation['source'];
+    refresh?: boolean;
+  }) => {
+    const qs = new URLSearchParams({
+      lat: String(params.latitude),
+      lon: String(params.longitude),
+    });
+    if (params.name) qs.set('name', params.name);
+    if (params.admin1) qs.set('admin1', params.admin1);
+    if (params.country) qs.set('country', params.country);
+    if (params.source) qs.set('source', params.source);
+    if (params.refresh) qs.set('refresh', 'true');
+    return apiFetch<LiveWeatherPayload>(`/api/weather?${qs.toString()}`);
+  },
+
+  searchWeatherLocations: (query: string) =>
+    apiFetch<{ query: string; results: GeocodingSearchResult[]; data_source: 'Open-Meteo' }>(
+      `/api/weather/search?q=${encodeURIComponent(query)}`
+    ),
+
+  reverseGeocodeLocation: (latitude: number, longitude: number) =>
+    apiFetch<{ location: WeatherLocation }>(
+      `/api/weather/reverse?lat=${encodeURIComponent(String(latitude))}&lon=${encodeURIComponent(String(longitude))}`
+    ),
 };

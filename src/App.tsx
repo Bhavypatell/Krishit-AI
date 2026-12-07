@@ -232,7 +232,7 @@ export default function App() {
         />
       )}
 
-      {activeSection === 'weather' && <WeatherInsightsPage t={t} />}
+      {activeSection === 'weather' && <WeatherInsightsPage language={language} t={t} />}
 
       {activeSection === 'reports' && (
         <ReportsPage scans={scans} language={language} t={t} />

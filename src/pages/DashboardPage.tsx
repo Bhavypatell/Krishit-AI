@@ -24,6 +24,7 @@ import { getCropLocalizedName } from '../translations/index.ts';
 import { computeDashboardMetrics, formatReadableDate } from '../utils/analytics.ts';
 import { ResilientImage } from '../components/ResilientImage.tsx';
 import { ScreeningStatusLabel } from '../components/ScreeningStatusLabel.tsx';
+import { DashboardWeatherWidget } from '../components/weather/DashboardWeatherWidget.tsx';
 
 const HERO_IMAGE_URL = '/src/assets/images/hero_farmland_1796659691535.jpg';
 
@@ -230,6 +231,13 @@ export function DashboardPage({
           </p>
         </div>
       </section>
+
+      {/* Live Field Weather Summary Widget (Open-Meteo) */}
+      <DashboardWeatherWidget
+        language={language}
+        t={t}
+        onOpenWeatherPage={() => onNavigate('weather')}
+      />
 
       {/* Analytics Charts Grid */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">

@@ -218,22 +218,219 @@ export interface AssistantSession {
   updatedAt: string;
 }
 
-export interface WeatherInsightData {
-  mode: 'demo' | 'live';
-  provider_configured: boolean;
-  location: string;
-  observed_at: string;
+export type WeatherCropId =
+  | 'tomato'
+  | 'potato'
+  | 'rice'
+  | 'wheat'
+  | 'cotton'
+  | 'maize'
+  | 'chilli'
+  | 'groundnut'
+  | 'soybean'
+  | 'sugarcane';
+
+export type WeatherIconKey =
+  | 'sun'
+  | 'moon'
+  | 'partly-cloudy-day'
+  | 'partly-cloudy-night'
+  | 'cloudy'
+  | 'fog'
+  | 'drizzle'
+  | 'rain'
+  | 'heavy-rain'
+  | 'snow'
+  | 'thunderstorm';
+
+export interface WeatherLocation {
+  name: string;
+  admin1?: string;
+  country?: string;
+  latitude: number;
+  longitude: number;
+  timezone?: string;
+  source: 'geolocation' | 'search' | 'default';
+}
+
+export interface GeocodingSearchResult {
+  id: number;
+  name: string;
+  admin1?: string;
+  country?: string;
+  country_code?: string;
+  latitude: number;
+  longitude: number;
+  timezone?: string;
+  population?: number;
+}
+
+export interface CurrentWeatherData {
+  observed_time: string;
   temperature_c: number;
-  humidity_percent: number;
-  rainfall_mm: number;
+  feels_like_c: number;
+  relative_humidity_percent: number;
   wind_speed_kmh: number;
-  condition: string;
+  wind_direction_deg: number;
+  wind_direction_cardinal: string;
+  rainfall_mm: number;
+  precipitation_mm: number;
+  cloud_cover_percent: number;
+  weather_code: number;
+  condition_label: string;
+  condition_localized: {
+    en: string;
+    gu: string;
+    hi: string;
+  };
+  icon: WeatherIconKey;
+  is_day: boolean;
+  sunrise: string | null;
+  sunset: string | null;
+  uv_index: number | null;
+  uv_index_max_today: number | null;
+}
+
+export interface HourlyWeatherPoint {
+  time: string;
+  temperature_c: number;
+  relative_humidity_percent: number | null;
+  rain_probability_percent: number | null;
+  expected_rainfall_mm: number;
+  wind_speed_kmh: number | null;
+  uv_index: number | null;
+  weather_code: number;
+  condition_label: string;
+  icon: WeatherIconKey;
+  is_day: boolean;
+}
+
+export interface DailyWeatherPoint {
+  date: string;
+  weather_code: number;
+  condition_label: string;
+  condition_localized: {
+    en: string;
+    gu: string;
+    hi: string;
+  };
+  icon: WeatherIconKey;
+  temp_min_c: number;
+  temp_max_c: number;
+  rain_probability_max_percent: number | null;
+  rainfall_sum_mm: number;
+  wind_speed_max_kmh: number;
+  uv_index_max: number | null;
+  sunrise: string | null;
+  sunset: string | null;
+}
+
+export interface ModeledSoilData {
+  available: boolean;
+  surface_temperature_0cm_c: number | null;
+  surface_moisture_0_to_1cm_m3m3: number | null;
+  surface_moisture_percent: number | null;
+  estimate_time: string | null;
+  source_label: string;
   disclaimer: string;
-  farming_guidance: Array<{
-    title: string;
-    category: string;
-    advice: string;
+}
+
+export type AgriculturalInsightCategory = 'rainfall' | 'temperature' | 'humidity' | 'wind' | 'soil';
+
+export interface AgriculturalWeatherInsightItem {
+  category: AgriculturalInsightCategory;
+  severity: 'info' | 'watch' | 'advisory';
+  title: string;
+  metric_summary: string;
+  summary: string;
+  considerations: string[];
+  caveat: string;
+}
+
+export interface CropWeatherThresholds {
+  crop_id: WeatherCropId;
+  crop_name: string;
+  optimal_temp_min_c: number;
+  optimal_temp_max_c: number;
+  heat_stress_c: number;
+  cold_stress_c: number;
+  fungal_humidity_watch_percent: number;
+  heavy_rain_24h_mm: number;
+  waterlogging_sensitivity: 'High' | 'Moderate' | 'Low';
+  reference_source: string;
+}
+
+export interface CropWeatherAdvisory {
+  crop_id: WeatherCropId;
+  crop_name: string;
+  suitability_status: 'Favourable' | 'Watch Conditions' | 'Environmental Stress Alert';
+  thresholds: CropWeatherThresholds;
+  suitability_observations: string[];
+  stress_indicators: string[];
+  rainfall_considerations: string[];
+  irrigation_considerations: string[];
+  monitoring_suggestions: string[];
+  scientific_note: string;
+}
+
+export interface LiveWeatherPayload {
+  location: WeatherLocation;
+  current: CurrentWeatherData;
+  hourly_24h: HourlyWeatherPoint[];
+  daily_7d: DailyWeatherPoint[];
+  modeled_soil: ModeledSoilData;
+  agricultural_insights: AgriculturalWeatherInsightItem[];
+  timezone: string;
+  timezone_abbreviation: string;
+  fetched_at: string;
+  data_source: 'Open-Meteo';
+  cache_hit: boolean;
+  api_variables_used: {
+    current: string[];
+    hourly: string[];
+    daily: string[];
+  };
+}
+
+export interface WeatherContextForAssistant {
+  location_name: string;
+  observed_time: string;
+  timezone: string;
+  selected_crop_id?: WeatherCropId;
+  selected_crop_name?: string;
+  current: {
+    temperature_c: number;
+    feels_like_c: number;
+    condition: string;
+    humidity_percent: number;
+    wind_speed_kmh: number;
+    wind_direction: string;
+    rainfall_mm: number;
+    cloud_cover_percent: number;
+    uv_index: number | null;
+    sunrise: string | null;
+    sunset: string | null;
+  };
+  next_24h_summary: {
+    min_temp_c: number;
+    max_temp_c: number;
+    max_rain_probability_percent: number | null;
+    total_expected_rainfall_mm: number;
+    hours_above_80_humidity: number;
+  };
+  daily_7d_summary: Array<{
+    date: string;
+    condition: string;
+    temp_min_c: number;
+    temp_max_c: number;
+    rain_probability_max_percent: number | null;
+    rainfall_sum_mm: number;
+    wind_speed_max_kmh: number;
   }>;
+  modeled_soil?: {
+    surface_temperature_0cm_c: number | null;
+    surface_moisture_percent: number | null;
+  };
 }
 
 export interface ReportSummary {
