@@ -13,7 +13,7 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { CropId, CropScan, LanguageCode } from '../../shared/types.ts';
+import type { CropScan, LanguageCode, ScanSupportedCropId } from '../../shared/types.ts';
 import type { TranslationDictionary } from '../translations/index.ts';
 import { getCropLocalizedName } from '../translations/index.ts';
 import { krishitApi } from '../services/api.ts';
@@ -28,7 +28,7 @@ import { ScreeningStatusLabel } from '../components/ScreeningStatusLabel.tsx';
 
 const SAMPLE_LEAF_URL = '/src/assets/images/sample_leaf_scan_1796659693296.jpg';
 
-const CROP_OPTIONS: CropId[] = ['tomato', 'potato', 'bell_pepper'];
+const CROP_OPTIONS: ScanSupportedCropId[] = ['tomato', 'potato', 'bell_pepper'];
 
 interface ScanCropPageProps {
   language: LanguageCode;
@@ -45,7 +45,7 @@ export function ScanCropPage({
 }: ScanCropPageProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [selectedCrop, setSelectedCrop] = useState<CropId>('tomato');
+  const [selectedCrop, setSelectedCrop] = useState<ScanSupportedCropId>('tomato');
   const [imagePayload, setImagePayload] = useState<ProcessedImagePayload | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number>(0);

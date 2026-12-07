@@ -100,13 +100,21 @@ export function AppShell({
     for (const crop of crops) {
       if (
         crop.crop_name.toLowerCase().includes(q) ||
-        crop.scientific_name.toLowerCase().includes(q)
+        crop.scientific_name.toLowerCase().includes(q) ||
+        crop.category.toLowerCase().includes(q) ||
+        (crop.localized_names?.gu.toLowerCase().includes(q) ?? false) ||
+        (crop.localized_names?.hi.toLowerCase().includes(q) ?? false)
       ) {
         results.push({
           key: `crop-${crop.id}`,
           type: t.nav.crops,
-          title: crop.crop_name,
-          subtitle: crop.scientific_name,
+          title:
+            language === 'gu'
+              ? crop.localized_names?.gu || crop.crop_name
+              : language === 'hi'
+                ? crop.localized_names?.hi || crop.crop_name
+                : crop.crop_name,
+          subtitle: `${crop.category} · ${crop.scientific_name}`,
           section: 'crops',
           itemId: crop.id,
         });
@@ -117,7 +125,9 @@ export function AppShell({
       if (
         d.disease_name.toLowerCase().includes(q) ||
         d.crop_name.toLowerCase().includes(q) ||
-        d.pathogen_name.toLowerCase().includes(q)
+        d.pathogen_name.toLowerCase().includes(q) ||
+        (d.localized_names?.gu.toLowerCase().includes(q) ?? false) ||
+        (d.localized_names?.hi.toLowerCase().includes(q) ?? false)
       ) {
         results.push({
           key: `dis-${d.id}`,
@@ -148,7 +158,7 @@ export function AppShell({
     }
 
     return results.slice(0, 8);
-  }, [searchQuery, crops, diseases, scans, t.nav.crops, t.nav.diseases, t.nav.history]);
+  }, [searchQuery, crops, diseases, scans, language, t.nav.crops, t.nav.diseases, t.nav.history]);
 
   const handleNavClick = (section: NavSection) => {
     onNavigate(section);
@@ -262,9 +272,9 @@ export function AppShell({
       {/* Main Column */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Top Bar */}
-        <header className="sticky top-0 z-30 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 border-b border-[#E2DCD0] dark:border-[#24322B] bg-[#FAF8F4]/95 dark:bg-[#0E1512]/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 h-16 px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 border-b border-[#E2DCD0] dark:border-[#24322B] bg-[#FAF8F4]/95 dark:bg-[#0E1512]/95 backdrop-blur-sm">
           {/* Left: Mobile Trigger + Brand on mobile / Section title on desktop */}
-          <div className="flex items-center gap-3 min-w-0 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}

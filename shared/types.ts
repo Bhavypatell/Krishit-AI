@@ -1,6 +1,34 @@
 export type LanguageCode = 'en' | 'gu' | 'hi';
 
-export type CropId = 'tomato' | 'potato' | 'bell_pepper';
+export type CropCategory = 'Cereals' | 'Pulses' | 'Vegetables' | 'Fruits' | 'Cash Crops';
+
+export type ScanSupportedCropId = 'tomato' | 'potato' | 'bell_pepper';
+
+export type CropId =
+  | 'rice'
+  | 'wheat'
+  | 'maize'
+  | 'chickpea'
+  | 'pigeon_pea'
+  | 'green_gram'
+  | 'tomato'
+  | 'potato'
+  | 'bell_pepper'
+  | 'brinjal'
+  | 'chilli'
+  | 'okra'
+  | 'onion'
+  | 'cabbage'
+  | 'cauliflower'
+  | 'mango'
+  | 'banana'
+  | 'grapes'
+  | 'citrus'
+  | 'pomegranate'
+  | 'cotton'
+  | 'sugarcane'
+  | 'groundnut'
+  | 'soybean';
 
 export type ScreeningStatus =
   | 'No obvious issue detected'
@@ -39,7 +67,7 @@ export interface ScreeningResult {
 export interface CropScan {
   id: string;
   user_id: string;
-  crop_id: CropId;
+  crop_id: ScanSupportedCropId;
   crop_type: string;
   image_url: string;
   storage_reference: string;
@@ -61,15 +89,27 @@ export interface CropScan {
 export interface CropInfo {
   id: CropId;
   crop_name: string;
+  localized_names?: {
+    gu: string;
+    hi: string;
+  };
   scientific_name: string;
+  category: CropCategory;
   image_url: string;
   description: string;
+  localized_summary?: {
+    gu: string;
+    hi: string;
+  };
+  growing_season: string;
   growing_conditions: {
     temperature_c: string;
     sunlight: string;
     humidity: string;
     spacing: string;
+    rainfall?: string;
   };
+  climate_requirements: string;
   watering_considerations: string[];
   soil_information: {
     type: string;
@@ -77,22 +117,35 @@ export interface CropInfo {
     drainage: string;
     organic_matter: string;
   };
+  common_pests: string[];
+  visible_symptoms: string[];
   preventive_care: string[];
+  harvesting_information: string;
+  suitable_farming_conditions: string;
   seasonal_considerations: string;
+  reference_sources: string[];
   related_disease_ids: string[];
+  has_validated_disease_model: boolean;
 }
 
 export interface DiseaseClass {
   id: string;
   crop_id: CropId;
   crop_name: string;
+  crop_category: CropCategory;
   disease_name: string;
-  pathogen_type: 'Healthy Baseline' | 'Fungal' | 'Oomycete' | 'Bacterial';
+  localized_names?: {
+    gu: string;
+    hi: string;
+  };
+  pathogen_type: 'Healthy Baseline' | 'Fungal' | 'Oomycete' | 'Bacterial' | 'Viral' | 'Phytoplasma';
   pathogen_name: string;
   common_visible_symptoms: string[];
   general_causes: string[];
   environmental_risk_factors: string[];
+  spread_conditions: string[];
   preventive_practices: string[];
+  general_management_guidance: string[];
   when_to_seek_expert: string[];
   source_reference: string;
   verification_status: 'Verified Agricultural Reference';
@@ -141,6 +194,28 @@ export interface AssistantMessage {
   role: 'user' | 'assistant';
   content: string;
   timestamp: string;
+  followUpQuestions?: string[];
+  uncertaintyNote?: string;
+  expertReferralNeeded?: boolean;
+}
+
+export interface AssistantReplyPayload {
+  reply: string;
+  follow_up_questions: string[];
+  uncertainty_note?: string;
+  expert_referral_needed: boolean;
+  language: LanguageCode;
+  scan_context_id: string | null;
+  timestamp: string;
+}
+
+export interface AssistantSession {
+  id: string;
+  title: string;
+  language: LanguageCode;
+  scanId: string;
+  messages: AssistantMessage[];
+  updatedAt: string;
 }
 
 export interface WeatherInsightData {
@@ -167,7 +242,7 @@ export interface ReportSummary {
   real_scans_count: number;
   status_counts: Record<ScreeningStatus, number>;
   crop_breakdown: Array<{
-    crop_id: CropId;
+    crop_id: ScanSupportedCropId;
     crop_name: string;
     total: number;
     no_obvious_issue: number;

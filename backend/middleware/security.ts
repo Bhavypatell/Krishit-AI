@@ -1,6 +1,6 @@
 import path from 'node:path';
 import type { Request, Response, NextFunction } from 'express';
-import type { CropId, LanguageCode } from '../../shared/types.ts';
+import type { LanguageCode, ScanSupportedCropId } from '../../shared/types.ts';
 
 export const ALLOWED_IMAGE_MIMES = new Set([
   'image/jpeg',
@@ -11,7 +11,7 @@ export const ALLOWED_IMAGE_MIMES = new Set([
 
 export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-export const VALID_CROP_IDS = new Set<CropId>(['tomato', 'potato', 'bell_pepper']);
+export const VALID_CROP_IDS = new Set<ScanSupportedCropId>(['tomato', 'potato', 'bell_pepper']);
 export const VALID_LANGUAGES = new Set<LanguageCode>(['en', 'gu', 'hi']);
 
 export function sanitizeText(value: unknown, maxLength = 1500): string {

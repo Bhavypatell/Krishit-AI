@@ -121,28 +121,49 @@ export interface TranslationDictionary {
   crops: {
     pageTitle: string;
     pageSubtitle: string;
+    searchPlaceholder: string;
+    allCategories: string;
+    backToLibrary: string;
     overview: string;
+    growingSeason: string;
     growingConditions: string;
+    climateRequirements: string;
     watering: string;
     soilInfo: string;
+    commonPests: string;
+    visibleSymptoms: string;
     preventiveCare: string;
+    harvestingInfo: string;
+    suitableFarming: string;
     seasonalNotes: string;
+    referenceSources: string;
     relatedDiseases: string;
+    relatedCrops: string;
     viewInDiseaseLibrary: string;
+    viewCropDetails: string;
+    noResults: string;
+    modelDisclaimer: string;
   };
   diseases: {
     pageTitle: string;
     pageSubtitle: string;
     searchPlaceholder: string;
     allCrops: string;
+    allCategories: string;
     symptoms: string;
     causes: string;
     riskFactors: string;
+    spreadConditions: string;
     prevention: string;
+    managementGuidance: string;
     expertHelp: string;
     verifiedRefLabel: string;
     localizedAdvisory: string;
     educationalNotice: string;
+    relatedCropLabel: string;
+    openCropGuide: string;
+    relatedDiseasesTitle: string;
+    noResults: string;
   };
   assistant: {
     pageTitle: string;
@@ -154,8 +175,14 @@ export interface TranslationDictionary {
     contextScanLabel: string;
     noScanContext: string;
     suggestedLabel: string;
-    safetyNotice: string;
+    followUpLabel: string;
+    uncertaintyTitle: string;
+    retryButton: string;
+    historyTitle: string;
+    newChat: string;
     clearChat: string;
+    noHistory: string;
+    safetyNotice: string;
     exampleQuestions: string[];
   };
   weather: {
@@ -328,50 +355,82 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     },
     crops: {
       pageTitle: 'Crop Library',
-      pageSubtitle: 'Structured agronomy guides covering growing conditions, watering, soil health, and seasonal care.',
+      pageSubtitle:
+        'Searchable agronomy library covering 24 cereals, pulses, vegetables, fruits, and cash crops with verified ICAR and KVK references.',
+      searchPlaceholder: 'Search crops by name, scientific name, season, or pest...',
+      allCategories: 'All Categories',
+      backToLibrary: 'All Crops',
       overview: 'Crop Overview',
+      growingSeason: 'Growing Season',
       growingConditions: 'Growing Conditions',
-      watering: 'Watering Considerations',
-      soilInfo: 'Soil Information',
-      preventiveCare: 'Preventive Care Practices',
+      climateRequirements: 'Climate Requirements',
+      watering: 'Water Requirements',
+      soilInfo: 'Soil Requirements',
+      commonPests: 'Common Pests',
+      visibleSymptoms: 'Key Visible Symptoms to Scout',
+      preventiveCare: 'General Prevention Practices',
+      harvestingInfo: 'Harvesting Information',
+      suitableFarming: 'Suitable Farming Conditions',
       seasonalNotes: 'Seasonal Considerations',
-      relatedDiseases: 'Related Disease Library Entries',
-      viewInDiseaseLibrary: 'Open in Disease Library',
+      referenceSources: 'Reliable Reference Sources',
+      relatedDiseases: 'Common Diseases & Library Entries',
+      relatedCrops: 'Related Crops in This Category',
+      viewInDiseaseLibrary: 'Open Disease Details',
+      viewCropDetails: 'View Crop Guide',
+      noResults: 'No crops match your current search or category filter.',
+      modelDisclaimer:
+        'Reference Guide Only: Krishit AI does not claim validated disease-detection ML models for all 24 crops. Preliminary leaf screening currently supports Tomato, Potato, and Bell Pepper only.',
     },
     diseases: {
       pageTitle: 'Disease Library',
-      pageSubtitle: 'Searchable educational reference for common Tomato, Potato, and Bell Pepper conditions.',
-      searchPlaceholder: 'Search by disease name, symptom, or pathogen...',
+      pageSubtitle:
+        'Verified agricultural reference covering major diseases across all 24 crops in Cereals, Pulses, Vegetables, Fruits, and Cash Crops.',
+      searchPlaceholder: 'Search by disease name, crop, causal organism, or symptom...',
       allCrops: 'All Crops',
-      symptoms: 'Common Visible Symptoms',
+      allCategories: 'All Categories',
+      symptoms: 'Visible Symptoms',
       causes: 'General Causes',
-      riskFactors: 'Environmental Risk Factors',
-      prevention: 'Preventive Practices',
-      expertHelp: 'When to Seek Expert Assistance',
+      riskFactors: 'Common Risk Factors',
+      spreadConditions: 'Spread Conditions',
+      prevention: 'Preventive Measures',
+      managementGuidance: 'General Management Guidance',
+      expertHelp: 'When to Seek Expert Verification',
       verifiedRefLabel: 'Verified Agricultural Reference',
       localizedAdvisory: 'Multilingual Extension Summary',
       educationalNotice:
-        'Entries below summarize verified public agricultural extension references for farmer education. They do not prescribe chemical dosages.',
+        'Entries summarize verified ICAR, KVK, and agricultural university extension publications for farmer education. Krishit AI never invents chemical dosages—consult a local KVK or agronomist for field treatments.',
+      relatedCropLabel: 'Affected Crop Guide',
+      openCropGuide: 'View Crop Guide',
+      relatedDiseasesTitle: 'Related Disease Suggestions',
+      noResults: 'No matching disease entries found. Try clearing your filters.',
     },
     assistant: {
       pageTitle: 'Krishit AI Assistant',
-      pageSubtitle: 'Ask crop health, preventive care, watering, or scan-interpretation questions in English, Gujarati, or Hindi.',
+      pageSubtitle:
+        'Ask about crops, plant diseases, soil health, irrigation, pests, or previous scans in English, Gujarati, or Hindi.',
       welcomeMessage:
-        'Namaste! I am Krishit AI Assistant. Ask me about leaf spots, blight differences, preventive crop care, soil and watering practices, or attach a previous scan to discuss its observations.',
-      inputPlaceholder: 'Ask a crop health or farming question...',
+        'Namaste! I am Krishit AI Assistant. Ask me about crop health, yellow leaves, early blight, rice diseases, soil improvement, irrigation, or attach a previous scan to discuss its observations.',
+      inputPlaceholder: 'Ask a crop health, soil, pest, or farming question...',
       sendButton: 'Send',
-      thinkingText: 'Preparing guidance...',
+      thinkingText: 'Krishit AI Assistant is preparing guidance...',
       contextScanLabel: 'Attach Scan Context',
       noScanContext: 'General farming question (no scan attached)',
-      suggestedLabel: 'Example Questions',
+      suggestedLabel: 'Suggested Starter Questions',
+      followUpLabel: 'Suggested Follow-up Questions',
+      uncertaintyTitle: 'Uncertainty & Expert Verification Note',
+      retryButton: 'Retry Last Question',
+      historyTitle: 'Conversation History',
+      newChat: 'New Chat',
+      clearChat: 'Clear Chat',
+      noHistory: 'Your recent chat sessions will appear here.',
       safetyNotice:
-        'Educational assistance only. Krishit AI avoids unverified pesticide dosages—consult a local agronomist or KVK for chemical or high-impact decisions.',
-      clearChat: 'New Session',
+        'Educational assistance only. Krishit AI does not invent pesticide dosages or guaranteed diagnoses—verify field issues with a local KVK or licensed agronomist.',
       exampleQuestions: [
-        'Why are black spots appearing on my tomato leaves?',
-        'What are common signs of late blight?',
-        'How should I monitor crop health?',
-        'What is the difference between early blight and late blight?',
+        'How can I improve tomato plant health?',
+        'What causes yellow leaves?',
+        'How do I identify early blight?',
+        'What are common rice diseases?',
+        'How can I improve soil health?',
       ],
     },
     weather: {
@@ -544,50 +603,82 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     },
     crops: {
       pageTitle: 'પાક માહિતી કોષ',
-      pageSubtitle: 'ઉગાડવાની પરિસ્થિતિ, પિયત, જમીન અને મોસમી કાળજી અંગેની વ્યવસ્થિત માહિતી.',
+      pageSubtitle:
+        'અનાજ, કઠોળ, શાકભાજી, ફળો અને રોકડિયા પાકો સહિત ૨૪ પાકોની વ્યવસ્થિત અને ચકાસાયેલ ખેતી માર્ગદર્શિકા.',
+      searchPlaceholder: 'પાકનું નામ, વૈજ્ઞાનિક નામ, મોસમ અથવા જીવાત શોધો...',
+      allCategories: 'બધી શ્રેણીઓ',
+      backToLibrary: 'બધા પાક',
       overview: 'પાક પરિચય',
+      growingSeason: 'વાવેતરની મોસમ',
       growingConditions: 'અનુકૂળ હવામાન અને વાતાવરણ',
-      watering: 'પિયતની કાળજી',
-      soilInfo: 'જમીનની માહિતી',
-      preventiveCare: 'સાવચેતીના પગલાં',
+      climateRequirements: 'આબોહવાની જરૂરિયાત',
+      watering: 'પિયતની જરૂરિયાત',
+      soilInfo: 'જમીનની જરૂરિયાત',
+      commonPests: 'સામાન્ય જીવાતો',
+      visibleSymptoms: 'તપાસવા માટેના મુખ્ય લક્ષણો',
+      preventiveCare: 'સામાન્ય સાવચેતીના પગલાં',
+      harvestingInfo: 'કાપણી અને લણણીની માહિતી',
+      suitableFarming: 'અનુકૂળ ખેતી પદ્ધતિ',
       seasonalNotes: 'મોસમી ધ્યાન રાખવાની બાબતો',
-      relatedDiseases: 'સંબંધિત રોગોની માહિતી',
-      viewInDiseaseLibrary: 'રોગ માહિતી કોષમાં જુઓ',
+      referenceSources: 'વિશ્વસનીય સંદર્ભ સ્ત્રોતો',
+      relatedDiseases: 'સામાન્ય રોગો અને સંદર્ભ માહિતી',
+      relatedCrops: 'આ શ્રેણીના અન્ય સંબંધિત પાક',
+      viewInDiseaseLibrary: 'રોગની વિગતો જુઓ',
+      viewCropDetails: 'પાક માર્ગદર્શિકા જુઓ',
+      noResults: 'તમારી શોધ અથવા શ્રેણી મુજબ કોઈ પાક મળ્યો નથી.',
+      modelDisclaimer:
+        'માત્ર સંદર્ભ માર્ગદર્શિકા: કૃષિત AI બધા ૨૪ પાકો માટે પ્રમાણિત રોગ નિદાન ML મોડેલનો દાવો કરતું નથી. પાંદડાની પ્રાથમિક AI તપાસ હાલમાં ટામેટા, બટાકા અને શિમલા મરચા માટે ઉપલબ્ધ છે.',
     },
     diseases: {
       pageTitle: 'રોગ માહિતી કોષ',
-      pageSubtitle: 'ટામેટા, બટાકા અને શિમલા મરચાના મુખ્ય રોગો માટે શોધી શકાય તેવી શૈક્ષણિક માર્ગદર્શિકા.',
-      searchPlaceholder: 'રોગનું નામ અથવા લક્ષણ શોધો...',
+      pageSubtitle:
+        'અનાજ, કઠોળ, શાકભાજી, ફળો અને રોકડિયા પાકોના મુખ્ય રોગો માટે ચકાસાયેલ કૃષિ સંદર્ભ.',
+      searchPlaceholder: 'રોગનું નામ, પાક, રોગકારક અથવા લક્ષણ શોધો...',
       allCrops: 'બધા પાક',
-      symptoms: 'સામાન્ય દેખાતા લક્ષણો',
+      allCategories: 'બધી શ્રેણીઓ',
+      symptoms: 'દેખાતા લક્ષણો',
       causes: 'સામાન્ય કારણો',
-      riskFactors: 'વાતાવરણીય જોખમી પરિબળો',
+      riskFactors: 'સામાન્ય જોખમી પરિબળો',
+      spreadConditions: 'ફેલાવાની પરિસ્થિતિઓ',
       prevention: 'અટકાયતી પગલાં',
-      expertHelp: 'ક્યારે નિષ્ણાતની મદદ લેવી',
+      managementGuidance: 'સામાન્ય વ્યવસ્થાપન માર્ગદર્શન',
+      expertHelp: 'ક્યારે નિષ્ણાતની ચકાસણી કરાવવી',
       verifiedRefLabel: 'ચકાસાયેલ કૃષિ સંદર્ભ',
       localizedAdvisory: 'બહુભાષી કૃષિ સારાંશ',
       educationalNotice:
-        'અહીં આપેલી માહિતી ખેડૂત શિક્ષણ માટે જાહેર કૃષિ સંદર્ભો પર આધારિત છે. તેમાં કોઈપણ રાસાયણિક દવાના ડોઝ સૂચવાતા નથી.',
+        'અહીં આપેલી માહિતી ખેડૂત શિક્ષણ માટે ICAR, KVK અને કૃષિ યુનિવર્સિટીના સંદર્ભો પર આધારિત છે. તેમાં કોઈપણ રાસાયણિક દવાના ડોઝ સૂચવાતા નથી.',
+      relatedCropLabel: 'અસરગ્રસ્ત પાકની માર્ગદર્શિકા',
+      openCropGuide: 'પાક માર્ગદર્શિકા ખોલો',
+      relatedDiseasesTitle: 'સંબંધિત અન્ય રોગો',
+      noResults: 'કોઈ મેળ ખાતો રોગ મળ્યો નથી. ફિલ્ટર બદલીને ફરી પ્રયાસ કરો.',
     },
     assistant: {
       pageTitle: 'કૃષિત AI સહાયક',
-      pageSubtitle: 'ગુજરાતી, હિન્દી અથવા અંગ્રેજીમાં પાક આરોગ્ય, પિયત અને સાવચેતી અંગે પ્રશ્નો પૂછો.',
+      pageSubtitle:
+        'ગુજરાતી, હિન્દી અથવા અંગ્રેજીમાં પાક આરોગ્ય, રોગો, જમીન, પિયત અને જીવાત વિશે પ્રશ્નો પૂછો.',
       welcomeMessage:
-        'નમસ્તે! હું કૃષિત AI સહાયક છું. પાંદડા પરના ડાઘા, આગોતરા અને પાછોતરા સુકારાનો તફાવત, જમીન અને પિયતની કાળજી અથવા તમારા અગાઉના સ્કેન વિશે પૂછો.',
-      inputPlaceholder: 'તમારો ખેતી અથવા પાક આરોગ્યનો પ્રશ્ન લખો...',
+        'નમસ્તે! હું કૃષિત AI સહાયક છું. ટામેટાની તંદુરસ્તી, પીળા પાંદડા, આગોતરો સુકારો, ડાંગરના રોગો, જમીનની ફળદ્રુપતા અથવા તમારા અગાઉના સ્કેન વિશે પૂછો.',
+      inputPlaceholder: 'પાક આરોગ્ય, જમીન, પિયત અથવા ખેતીનો પ્રશ્ન લખો...',
       sendButton: 'મોકલો',
-      thinkingText: 'માર્ગદર્શન તૈયાર થઈ રહ્યું છે...',
+      thinkingText: 'કૃષિત AI સહાયક માર્ગદર્શન તૈયાર કરી રહ્યું છે...',
       contextScanLabel: 'અગાઉનું સ્કેન જોડો',
       noScanContext: 'સામાન્ય ખેતી પ્રશ્ન (સ્કેન જોડ્યા વિના)',
-      suggestedLabel: 'ઉદાહરણ પ્રશ્નો',
+      suggestedLabel: 'સૂચવેલા પ્રારંભિક પ્રશ્નો',
+      followUpLabel: 'સંબંધિત આગળના પ્રશ્નો',
+      uncertaintyTitle: 'અનિશ્ચિતતા અને નિષ્ણાત ચકાસણી નોંધ',
+      retryButton: 'ફરી પ્રયાસ કરો',
+      historyTitle: 'વાતચીતનો ઇતિહાસ',
+      newChat: 'નવી વાતચીત',
+      clearChat: 'ચેટ સાફ કરો',
+      noHistory: 'તમારી તાજેતરની વાતચીતો અહીં દેખાશે.',
       safetyNotice:
-        'માત્ર શૈક્ષણિક માર્ગદર્શન. અપ્રમાણિત દવાઓના ડોઝ માટે હંમેશા સ્થાનિક કૃષિ નિષ્ણાત અથવા KVK નો સંપર્ક કરો.',
-      clearChat: 'નવી વાતચીત',
+        'માત્ર શૈક્ષણિક માર્ગદર્શન. કૃષિત AI અપ્રમાણિત દવાના ડોઝ સૂચવતું નથી—ખેતરના નિર્ણય માટે સ્થાનિક KVK અથવા કૃષિ નિષ્ણાતની સલાહ લો.',
       exampleQuestions: [
-        'મારા ટામેટાના પાંદડા પર કાળા ડાઘા કેમ દેખાય છે?',
-        'પાછોતરા સુકારા (Late Blight) ના મુખ્ય લક્ષણો શું છે?',
-        'પાકના આરોગ્યની નિયમિત દેખરેખ કેવી રીતે રાખવી?',
-        'આગોતરો સુકારો અને પાછોતરો સુકારો વચ્ચે શું તફાવત છે?',
+        'હું ટામેટાના છોડની તંદુરસ્તી કેવી રીતે સુધારી શકું?',
+        'પાંદડા પીળા પડવાના મુખ્ય કારણો શું છે?',
+        'આગોતરો સુકારો (Early Blight) કેવી રીતે ઓળખવો?',
+        'ડાંગરના સામાન્ય રોગો કયા છે?',
+        'હું જમીનની ફળદ્રુપતા અને આરોગ્ય કેવી રીતે સુધારી શકું?',
       ],
     },
     weather: {
@@ -760,50 +851,82 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
     },
     crops: {
       pageTitle: 'फसल पुस्तकालय',
-      pageSubtitle: 'उगाने की परिस्थितियाँ, सिंचाई, मिट्टी की जानकारी और मौसमी देखभाल की संपूर्ण मार्गदर्शिका।',
+      pageSubtitle:
+        'अनाज, दलहन, सब्जियाँ, फल और नकदी फसलों सहित 24 फसलों की सत्यापित कृषि मार्गदर्शिका।',
+      searchPlaceholder: 'फसल का नाम, वैज्ञानिक नाम, मौसम या कीट खोजें...',
+      allCategories: 'सभी श्रेणियाँ',
+      backToLibrary: 'सभी फसलें',
       overview: 'फसल परिचय',
+      growingSeason: 'बुवाई का मौसम',
       growingConditions: 'उगाने की परिस्थितियाँ',
-      watering: 'सिंचाई संबंधी ध्यान',
-      soilInfo: 'मिट्टी की जानकारी',
-      preventiveCare: 'निवारक देखभाल अभ्यास',
+      climateRequirements: 'जलवायु आवश्यकताएँ',
+      watering: 'सिंचाई की आवश्यकता',
+      soilInfo: 'मिट्टी की आवश्यकताएँ',
+      commonPests: 'प्रमुख कीट',
+      visibleSymptoms: 'निगरानी के लिए प्रमुख लक्षण',
+      preventiveCare: 'सामान्य निवारक अभ्यास',
+      harvestingInfo: 'कटाई एवं तुड़ाई की जानकारी',
+      suitableFarming: 'उपयुक्त खेती परिस्थितियाँ',
       seasonalNotes: 'मौसमी सावधानियाँ',
-      relatedDiseases: 'संबंधित रोग प्रविष्टियाँ',
-      viewInDiseaseLibrary: 'रोग पुस्तकालय में देखें',
+      referenceSources: 'विश्वसनीय संदर्भ स्रोत',
+      relatedDiseases: 'प्रमुख रोग एवं संदर्भ प्रविष्टियाँ',
+      relatedCrops: 'इस श्रेणी की अन्य संबंधित फसलें',
+      viewInDiseaseLibrary: 'रोग विवरण देखें',
+      viewCropDetails: 'फसल गाइड देखें',
+      noResults: 'आपकी खोज या श्रेणी के अनुसार कोई फसल नहीं मिली।',
+      modelDisclaimer:
+        'केवल संदर्भ मार्गदर्शिका: कृषित AI सभी 24 फसलों के लिए सत्यापित रोग पहचान ML मॉडल का दावा नहीं करता। प्रारंभिक पत्ती जांच वर्तमान में टमाटर, आलू और शिमला मिर्च के लिए उपलब्ध है।',
     },
     diseases: {
       pageTitle: 'रोग पुस्तकालय',
-      pageSubtitle: 'टमाटर, आलू और शिमला मिर्च की प्रमुख बीमारियों के लिए खोजने योग्य शैक्षिक संदर्भ।',
-      searchPlaceholder: 'रोग का नाम, लक्षण या रोगजनक खोजें...',
+      pageSubtitle:
+        'अनाज, दलहन, सब्जियाँ, फल और नकदी फसलों की 24 फसलों के प्रमुख रोगों का सत्यापित कृषि संदर्भ।',
+      searchPlaceholder: 'रोग का नाम, फसल, रोगजनक या लक्षण खोजें...',
       allCrops: 'सभी फसलें',
-      symptoms: 'सामान्य दृश्य लक्षण',
+      allCategories: 'सभी श्रेणियाँ',
+      symptoms: 'दृश्य लक्षण',
       causes: 'सामान्य कारण',
-      riskFactors: 'पर्यावरणीय जोखिम कारक',
+      riskFactors: 'सामान्य जोखिम कारक',
+      spreadConditions: 'रोग फैलने की परिस्थितियाँ',
       prevention: 'निवारक उपाय',
-      expertHelp: 'विशेषज्ञ की सहायता कब लें',
+      managementGuidance: 'सामान्य प्रबंधन मार्गदर्शन',
+      expertHelp: 'विशेषज्ञ सत्यापन कब कराएँ',
       verifiedRefLabel: 'सत्यापित कृषि संदर्भ',
       localizedAdvisory: 'बहुभाषी कृषि सारांश',
       educationalNotice:
-        'ये प्रविष्टियाँ किसान शिक्षा के लिए सत्यापित सार्वजनिक कृषि संदर्भों का सारांश हैं। इनमें रासायनिक दवा की खुराक नहीं दी जाती।',
+        'ये प्रविष्टियाँ किसान शिक्षा के लिए ICAR, KVK और कृषि विश्वविद्यालयों के सत्यापित संदर्भों का सारांश हैं। इनमें रासायनिक दवा की खुराक नहीं दी जाती।',
+      relatedCropLabel: 'प्रभावित फसल मार्गदर्शिका',
+      openCropGuide: 'फसल गाइड खोलें',
+      relatedDiseasesTitle: 'संबंधित अन्य रोग',
+      noResults: 'कोई मिलता-जुलता रोग नहीं मिला। कृपया फ़िल्टर बदलकर पुनः प्रयास करें।',
     },
     assistant: {
       pageTitle: 'कृषित AI सहायक',
-      pageSubtitle: 'हिन्दी, गुजराती या अंग्रेजी में फसल स्वास्थ्य, सिंचाई और स्कैन विवरण के बारे में प्रश्न पूछें।',
+      pageSubtitle:
+        'हिन्दी, गुजराती या अंग्रेजी में फसलों, रोगों, मिट्टी, सिंचाई, कीटों या पिछले स्कैन के बारे में पूछें।',
       welcomeMessage:
-        'नमस्ते! मैं कृषित AI सहायक हूँ। पत्तियों के धब्बे, अगेती और पछेती झुलसा के अंतर, निवारक खेती या अपने किसी पिछले स्कैन के बारे में पूछें।',
-      inputPlaceholder: 'अपना कृषि या फसल स्वास्थ्य प्रश्न लिखें...',
+        'नमस्ते! मैं कृषित AI सहायक हूँ। टमाटर के पौधे की देखभाल, पीली पत्तियाँ, अगेती झुलसा, धान के रोग, मिट्टी के स्वास्थ्य या अपने पिछले स्कैन के बारे में पूछें।',
+      inputPlaceholder: 'फसल स्वास्थ्य, मिट्टी, सिंचाई या खेती का प्रश्न लिखें...',
       sendButton: 'भेजें',
-      thinkingText: 'मार्गदर्शन तैयार किया जा रहा है...',
+      thinkingText: 'कृषित AI सहायक मार्गदर्शन तैयार कर रहा है...',
       contextScanLabel: 'पिछला स्कैन संदर्भ जोड़ें',
       noScanContext: 'सामान्य खेती प्रश्न (कोई स्कैन संलग्न नहीं)',
-      suggestedLabel: 'उदाहरण प्रश्न',
+      suggestedLabel: 'सुझाए गए शुरुआती प्रश्न',
+      followUpLabel: 'सुझाए गए अगले प्रश्न',
+      uncertaintyTitle: 'अनिश्चितता एवं विशेषज्ञ सत्यापन नोट',
+      retryButton: 'पुनः प्रयास करें',
+      historyTitle: 'वार्तालाप इतिहास',
+      newChat: 'नई बातचीत',
+      clearChat: 'चैट साफ़ करें',
+      noHistory: 'आपकी हाल की बातचीत यहाँ दिखाई देगी।',
       safetyNotice:
-        'केवल शैक्षिक सहायता। असत्यापित कीटनाशक खुराक से बचें—रासायनिक निर्णय के लिए स्थानीय कृषि विशेषज्ञ या KVK से परामर्श करें।',
-      clearChat: 'नया सत्र',
+        'केवल शैक्षिक सहायता। कृषित AI असत्यापित कीटनाशक खुराक नहीं बताता—खेत के निर्णय के लिए स्थानीय KVK या कृषि विशेषज्ञ से परामर्श करें।',
       exampleQuestions: [
-        'मेरे टमाटर की पत्तियों पर काले धब्बे क्यों दिखाई दे रहे हैं?',
-        'पछेती झुलसा (Late Blight) के सामान्य लक्षण क्या हैं?',
-        'मुझे फसल के स्वास्थ्य की निगरानी कैसे करनी चाहिए?',
-        'अगेती झुलसा और पछेती झुलसा में क्या अंतर है?',
+        'मैं टमाटर के पौधे का स्वास्थ्य कैसे सुधार सकता हूँ?',
+        'पत्तियों के पीले पड़ने के मुख्य कारण क्या हैं?',
+        'मैं अगेती झुलसा (Early Blight) की पहचान कैसे करूँ?',
+        'धान की सामान्य बीमारियाँ कौन-सी हैं?',
+        'मैं मिट्टी के स्वास्थ्य में सुधार कैसे कर सकता हूँ?',
       ],
     },
     weather: {
@@ -848,17 +971,54 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationDictionary> = {
   },
 };
 
+export function getCategoryLocalizedName(category: string, lang: LanguageCode): string {
+  const map: Record<string, Record<LanguageCode, string>> = {
+    Cereals: { en: 'Cereals', gu: 'અનાજ', hi: 'अनाज' },
+    Pulses: { en: 'Pulses', gu: 'કઠોળ', hi: 'दलहन' },
+    Vegetables: { en: 'Vegetables', gu: 'શાકભાજી', hi: 'सब्जियाँ' },
+    Fruits: { en: 'Fruits', gu: 'ફળો', hi: 'फल' },
+    'Cash Crops': { en: 'Cash Crops', gu: 'રોકડિયા પાક', hi: 'नकदी फसलें' },
+  };
+  return map[category]?.[lang] ?? category;
+}
+
 export function getCropLocalizedName(cropId: string, lang: LanguageCode): string {
   const map: Record<string, Record<LanguageCode, string>> = {
+    rice: { en: 'Rice', gu: 'ડાંગર (ચોખા)', hi: 'धान (चावल)' },
+    wheat: { en: 'Wheat', gu: 'ઘઉં', hi: 'गेहूँ' },
+    maize: { en: 'Maize', gu: 'મકાઈ', hi: 'मक्का' },
+    chickpea: { en: 'Chickpea', gu: 'ચણા', hi: 'चना' },
+    pigeon_pea: { en: 'Pigeon Pea', gu: 'તુવેર', hi: 'अरहर (तूर)' },
+    green_gram: { en: 'Green Gram', gu: 'મગ', hi: 'मूँग' },
     tomato: { en: 'Tomato', gu: 'ટામેટા', hi: 'टमाटर' },
     potato: { en: 'Potato', gu: 'બટાકા', hi: 'आलू' },
     bell_pepper: { en: 'Bell Pepper', gu: 'શિમલા મરચા', hi: 'शिमला मिर्च' },
+    brinjal: { en: 'Brinjal', gu: 'રીંગણ', hi: 'बैंगन' },
+    chilli: { en: 'Chilli', gu: 'મરચા', hi: 'मिर्च' },
+    okra: { en: 'Okra', gu: 'ભીંડા', hi: 'भिंडी' },
+    onion: { en: 'Onion', gu: 'ડુંગળી', hi: 'प्याज' },
+    cabbage: { en: 'Cabbage', gu: 'કોબીજ', hi: 'पत्तागोभी' },
+    cauliflower: { en: 'Cauliflower', gu: 'ફ્લાવર', hi: 'फूलगोभी' },
+    mango: { en: 'Mango', gu: 'કેરી (આંબો)', hi: 'आम' },
+    banana: { en: 'Banana', gu: 'કેળા', hi: 'केला' },
+    grapes: { en: 'Grapes', gu: 'દ્રાક્ષ', hi: 'अंगूर' },
+    citrus: { en: 'Citrus', gu: 'લીંબુ વર્ગના ફળ', hi: 'नींबू वर्गीय फल' },
+    pomegranate: { en: 'Pomegranate', gu: 'દાડમ', hi: 'अनार' },
+    cotton: { en: 'Cotton', gu: 'કપાસ', hi: 'कपास' },
+    sugarcane: { en: 'Sugarcane', gu: 'શેરડી', hi: 'गन्ना' },
+    groundnut: { en: 'Groundnut', gu: 'મગફળી', hi: 'मूँगफली' },
+    soybean: { en: 'Soybean', gu: 'સોયાબીન', hi: 'सोयाबीन' },
   };
   return map[cropId]?.[lang] ?? cropId;
 }
 
-export function getDiseaseLocalizedName(diseaseName: string, lang: LanguageCode): string {
+export function getDiseaseLocalizedName(
+  diseaseName: string,
+  lang: LanguageCode,
+  localizedNames?: { gu: string; hi: string }
+): string {
   if (lang === 'en') return diseaseName;
+  if (localizedNames?.[lang]) return localizedNames[lang];
   const map: Record<string, Record<'gu' | 'hi', string>> = {
     Healthy: { gu: 'તંદુરસ્ત (Healthy)', hi: 'स्वस्थ (Healthy)' },
     'Early Blight': { gu: 'આગોતરો સુકારો (Early Blight)', hi: 'अगेती झुलसा (Early Blight)' },
@@ -868,4 +1028,5 @@ export function getDiseaseLocalizedName(diseaseName: string, lang: LanguageCode)
   };
   return map[diseaseName]?.[lang] ?? diseaseName;
 }
+
 

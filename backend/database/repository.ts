@@ -3,7 +3,6 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import type {
   Advisory,
-  CropId,
   CropInfo,
   CropScan,
   DiseaseClass,
@@ -11,6 +10,7 @@ import type {
   ModelVersion,
   ReportSummary,
   ScanFeedback,
+  ScanSupportedCropId,
   ScreeningStatus,
   UserProfile,
 } from '../../shared/types.ts';
@@ -22,6 +22,12 @@ import {
   SEED_DISEASES,
   SEED_MODEL_VERSIONS,
 } from './seedData.ts';
+
+const SCAN_SUPPORTED_CROPS: Array<{ id: ScanSupportedCropId; name: string }> = [
+  { id: 'tomato', name: 'Tomato' },
+  { id: 'potato', name: 'Potato' },
+  { id: 'bell_pepper', name: 'Bell Pepper' },
+];
 
 export interface DatabaseSchema {
   users: UserProfile[];
@@ -38,8 +44,10 @@ export interface DatabaseRepository {
   createScan(scan: Omit<CropScan, 'id' | 'created_at'>): CropScan;
   deleteScan(id: string): boolean;
   saveUploadedImage(buffer: Buffer, extension: string): { imageUrl: string; storageReference: string };
-  getCrops(): CropInfo[];
-  getDiseases(filters?: { crop?: string; search?: string }): DiseaseClass[];
+  getCrops(filters?: { category?: string; search?: string }): CropInfo[];
+  getCropById(id: string): CropInfo | undefined;
+  getDiseases(filters?: { crop?: string; category?: string; search?: string }): DiseaseClass[];
+  getDiseaseById(id: string): DiseaseClass | undefined;
   getAdvisoriesByDisease(diseaseId: string, language?: LanguageCode): Advisory[];
   addFeedback(input: { scan_id: string; helpful: boolean; user_feedback: string }): ScanFeedback;
   getFeedbackByScan(scanId: string): ScanFeedback[];
@@ -189,30 +197,76 @@ export class LocalJsonRepository implements DatabaseRepository {
     };
   }
 
-  getCrops(): CropInfo[] {
-    return SEED_CROPS;
+  getCrops(filters?: { category?: string; search?: string }): CropInfo[] {
+    let results = [...SEED_CROPS];
+
+    if (filters?.category && filters.category.toLowerCase() !== 'all') {
+      const cat = filters.category.trim().toLowerCase();
+      results = results.filter((c) => c.category.toLowerCase() === cat);
+    }
+
+    if (filters?.search && filters.search.trim().length > 0) {
+      const q = filters.search.trim().toLowerCase();
+      results = results.filter(
+        (c) =>
+          c.crop_name.toLowerCase().includes(q) ||
+          c.scientific_name.toLowerCase().includes(q) ||
+          c.category.toLowerCase().includes(q) ||
+          c.description.toLowerCase().includes(q) ||
+          c.growing_season.toLowerCase().includes(q) ||
+          (c.localized_names?.gu.toLowerCase().includes(q) ?? false) ||
+          (c.localized_names?.hi.toLowerCase().includes(q) ?? false) ||
+          c.common_pests.some((p) => p.toLowerCase().includes(q)) ||
+          c.visible_symptoms.some((s) => s.toLowerCase().includes(q))
+      );
+    }
+
+    return results;
   }
 
-  getDiseases(filters?: { crop?: string; search?: string }): DiseaseClass[] {
+  getCropById(id: string): CropInfo | undefined {
+    const target = id.trim().toLowerCase();
+    return SEED_CROPS.find((c) => c.id.toLowerCase() === target);
+  }
+
+  getDiseases(filters?: { crop?: string; category?: string; search?: string }): DiseaseClass[] {
     let results = [...SEED_DISEASES];
-    if (filters?.crop && filters.crop !== 'all') {
-      const c = filters.crop.toLowerCase();
+
+    if (filters?.crop && filters.crop.toLowerCase() !== 'all') {
+      const c = filters.crop.trim().toLowerCase();
       results = results.filter(
         (d) => d.crop_id.toLowerCase() === c || d.crop_name.toLowerCase() === c
       );
     }
+
+    if (filters?.category && filters.category.toLowerCase() !== 'all') {
+      const cat = filters.category.trim().toLowerCase();
+      results = results.filter((d) => d.crop_category.toLowerCase() === cat);
+    }
+
     if (filters?.search && filters.search.trim().length > 0) {
       const q = filters.search.trim().toLowerCase();
       results = results.filter(
         (d) =>
           d.disease_name.toLowerCase().includes(q) ||
           d.crop_name.toLowerCase().includes(q) ||
+          d.crop_category.toLowerCase().includes(q) ||
           d.pathogen_name.toLowerCase().includes(q) ||
+          d.pathogen_type.toLowerCase().includes(q) ||
+          (d.localized_names?.gu.toLowerCase().includes(q) ?? false) ||
+          (d.localized_names?.hi.toLowerCase().includes(q) ?? false) ||
           d.common_visible_symptoms.some((s) => s.toLowerCase().includes(q)) ||
+          d.spread_conditions.some((sc) => sc.toLowerCase().includes(q)) ||
           d.preventive_practices.some((p) => p.toLowerCase().includes(q))
       );
     }
+
     return results;
+  }
+
+  getDiseaseById(id: string): DiseaseClass | undefined {
+    const target = id.trim().toLowerCase();
+    return SEED_DISEASES.find((d) => d.id.toLowerCase() === target);
   }
 
   getAdvisoriesByDisease(diseaseId: string, language?: LanguageCode): Advisory[] {
@@ -279,9 +333,9 @@ export class LocalJsonRepository implements DatabaseRepository {
     }
 
     const cropMap = new Map<
-      CropId,
+      ScanSupportedCropId,
       {
-        crop_id: CropId;
+        crop_id: ScanSupportedCropId;
         crop_name: string;
         total: number;
         no_obvious_issue: number;
@@ -291,10 +345,10 @@ export class LocalJsonRepository implements DatabaseRepository {
       }
     >();
 
-    for (const crop of SEED_CROPS) {
+    for (const crop of SCAN_SUPPORTED_CROPS) {
       cropMap.set(crop.id, {
         crop_id: crop.id,
-        crop_name: crop.crop_name,
+        crop_name: crop.name,
         total: 0,
         no_obvious_issue: 0,
         possible_indicators: 0,

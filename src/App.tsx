@@ -140,6 +140,11 @@ export default function App() {
     setActiveSection('diseases');
   };
 
+  const handleOpenCrop = (cropId: string) => {
+    setSelectedCropForLibrary(cropId);
+    setActiveSection('crops');
+  };
+
   const handleInspectScan = (scanId: string) => {
     setSelectedScanForHistory(scanId);
     setActiveSection('history');
@@ -202,16 +207,19 @@ export default function App() {
           language={language}
           t={t}
           initialCropId={selectedCropForLibrary}
+          onClearInitialCrop={() => setSelectedCropForLibrary(null)}
           onOpenDisease={handleOpenDisease}
         />
       )}
 
       {activeSection === 'diseases' && (
         <DiseaseLibraryPage
+          crops={crops}
           diseases={diseases}
           language={language}
           t={t}
           initialDiseaseId={selectedDiseaseForLibrary}
+          onOpenCrop={handleOpenCrop}
         />
       )}
 

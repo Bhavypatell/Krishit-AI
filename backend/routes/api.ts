@@ -2,8 +2,10 @@ import fs from 'node:fs';
 import express from 'express';
 import type {
   AppHealthResponse,
-  CropId,
+  AssistantReplyPayload,
+  CropCategory,
   LanguageCode,
+  ScanSupportedCropId,
   WeatherInsightData,
 } from '../../shared/types.ts';
 import { dbRepository } from '../database/repository.ts';
@@ -19,11 +21,13 @@ import {
   validateBase64Image,
 } from '../middleware/security.ts';
 
-const CROP_LABELS: Record<CropId, string> = {
+const CROP_LABELS: Record<ScanSupportedCropId, string> = {
   tomato: 'Tomato',
   potato: 'Potato',
   bell_pepper: 'Bell Pepper',
 };
+
+const CROP_CATEGORIES: CropCategory[] = ['Cereals', 'Pulses', 'Vegetables', 'Fruits', 'Cash Crops'];
 
 function getWeatherInsight(): WeatherInsightData {
   const weatherKey = process.env.WEATHER_API_KEY?.trim();
@@ -73,8 +77,10 @@ function getWeatherInsight(): WeatherInsightData {
   };
 }
 
-function classifyGeminiError(err: unknown): { status: number; message: string; code: string } {
+export function classifyGeminiError(err: unknown): { status: number; message: string; code: string } {
   const rawMessage = err instanceof Error ? err.message : String(err);
+  const lower = rawMessage.toLowerCase();
+
   if (rawMessage.includes('GEMINI_NOT_CONFIGURED')) {
     return {
       status: 503,
@@ -83,7 +89,21 @@ function classifyGeminiError(err: unknown): { status: number; message: string; c
         'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets (or your server .env file) to run live AI screening and assistant queries.',
     };
   }
-  if (rawMessage.includes('API_KEY_INVALID') || rawMessage.includes('PERMISSION_DENIED') || rawMessage.includes('403')) {
+  if (rawMessage.includes('GEMINI_INVALID_RESPONSE')) {
+    return {
+      status: 502,
+      code: 'GEMINI_INVALID_RESPONSE',
+      message:
+        'The AI service returned an incomplete or unreadable response. Please retry your question.',
+    };
+  }
+  if (
+    rawMessage.includes('API_KEY_INVALID') ||
+    rawMessage.includes('PERMISSION_DENIED') ||
+    rawMessage.includes('403') ||
+    lower.includes('api key not valid') ||
+    lower.includes('invalid api key')
+  ) {
     return {
       status: 403,
       code: 'GEMINI_AUTH_ERROR',
@@ -96,7 +116,7 @@ function classifyGeminiError(err: unknown): { status: number; message: string; c
       status: 429,
       code: 'GEMINI_RATE_LIMIT',
       message:
-        'The Gemini API quota or rate limit was reached. Please wait briefly or review API billing quota in Settings > Secrets.',
+        'The Gemini API quota or rate limit was reached. Please wait briefly and try again.',
     };
   }
   if (rawMessage.includes('UNAVAILABLE') || rawMessage.includes('503')) {
@@ -104,13 +124,27 @@ function classifyGeminiError(err: unknown): { status: number; message: string; c
       status: 503,
       code: 'GEMINI_HIGH_DEMAND',
       message:
-        'The Gemini AI service is temporarily experiencing high demand. Please wait a few seconds and try again.',
+        'The Gemini AI service is temporarily experiencing high demand. Please wait a few seconds and click Retry.',
+    };
+  }
+  if (
+    lower.includes('fetch failed') ||
+    lower.includes('econnreset') ||
+    lower.includes('etimedout') ||
+    lower.includes('enotfound') ||
+    lower.includes('network')
+  ) {
+    return {
+      status: 503,
+      code: 'GEMINI_NETWORK_ERROR',
+      message:
+        'A network error interrupted the connection to Gemini AI. Check connectivity and click Retry.',
     };
   }
   return {
     status: 502,
     code: 'GEMINI_UPSTREAM_ERROR',
-    message: 'Unable to complete the AI request right now. Please try again in a moment.',
+    message: 'Unable to complete the AI request right now. Please click Retry in a moment.',
   };
 }
 
@@ -119,7 +153,7 @@ export function createApiRouter(): express.Router {
 
   const aiRateLimiter = createRateLimiter({
     windowMs: 60 * 1000,
-    maxRequests: 20,
+    maxRequests: 25,
   });
 
   // 1. Health check
@@ -135,16 +169,81 @@ export function createApiRouter(): express.Router {
     res.json(payload);
   });
 
-  // 2. Crops library
-  router.get('/crops', (_req, res) => {
-    res.json({ crops: dbRepository.getCrops() });
+  // 2. Crops library (searchable + category filterable)
+  router.get('/crops', (req, res) => {
+    const category = sanitizeText(req.query.category, 40);
+    const search = sanitizeText(req.query.search, 120);
+    const crops = dbRepository.getCrops({ category, search });
+    res.json({
+      crops,
+      categories: CROP_CATEGORIES,
+      total: crops.length,
+    });
   });
 
-  // 3. Diseases library
+  // 2b. Single crop detail with related diseases and related crops
+  router.get('/crops/:id', (req, res) => {
+    const id = sanitizeText(req.params.id, 60);
+    const crop = dbRepository.getCropById(id);
+    if (!crop) {
+      res.status(404).json({ error: 'Crop not found in library.' });
+      return;
+    }
+
+    const relatedDiseases = dbRepository.getDiseases({ crop: crop.id });
+    const relatedCrops = dbRepository
+      .getCrops({ category: crop.category })
+      .filter((c) => c.id !== crop.id)
+      .slice(0, 4);
+
+    res.json({
+      crop,
+      related_diseases: relatedDiseases,
+      related_crops: relatedCrops,
+    });
+  });
+
+  // 3. Diseases library (searchable + crop & category filterable)
   router.get('/diseases', (req, res) => {
     const crop = sanitizeText(req.query.crop, 40);
+    const category = sanitizeText(req.query.category, 40);
     const search = sanitizeText(req.query.search, 120);
-    res.json({ diseases: dbRepository.getDiseases({ crop, search }) });
+    const diseases = dbRepository.getDiseases({ crop, category, search });
+    res.json({
+      diseases,
+      total: diseases.length,
+    });
+  });
+
+  // 3b. Single disease detail with linked crop, related diseases, and advisories
+  router.get('/diseases/:id', (req, res) => {
+    const id = sanitizeText(req.params.id, 80);
+    const disease = dbRepository.getDiseaseById(id);
+    if (!disease) {
+      res.status(404).json({ error: 'Disease entry not found in library.' });
+      return;
+    }
+
+    const langRaw = sanitizeText(req.query.language, 10) as LanguageCode;
+    const language = VALID_LANGUAGES.has(langRaw) ? langRaw : undefined;
+
+    const crop = dbRepository.getCropById(disease.crop_id) ?? null;
+    const sameCropDiseases = dbRepository
+      .getDiseases({ crop: disease.crop_id })
+      .filter((d) => d.id !== disease.id);
+    const sameCategoryDiseases = dbRepository
+      .getDiseases({ category: disease.crop_category })
+      .filter((d) => d.id !== disease.id && d.crop_id !== disease.crop_id && d.pathogen_type !== 'Healthy Baseline');
+
+    const relatedDiseases = [...sameCropDiseases, ...sameCategoryDiseases].slice(0, 4);
+    const advisories = dbRepository.getAdvisoriesByDisease(disease.id, language);
+
+    res.json({
+      disease,
+      crop,
+      related_diseases: relatedDiseases,
+      advisories,
+    });
   });
 
   // 4. Advisories by disease
@@ -170,9 +269,9 @@ export function createApiRouter(): express.Router {
       language?: unknown;
     };
 
-    const cropId = sanitizeText(body?.cropId, 40) as CropId;
+    const cropId = sanitizeText(body?.cropId, 40) as ScanSupportedCropId;
     if (!VALID_CROP_IDS.has(cropId)) {
-      res.status(400).json({ error: 'Invalid crop selection. Supported crops: tomato, potato, bell_pepper.' });
+      res.status(400).json({ error: 'Invalid crop selection. Supported crops for preliminary leaf screening: tomato, potato, bell_pepper.' });
       return;
     }
 
@@ -303,8 +402,10 @@ export function createApiRouter(): express.Router {
             (item): item is { role: 'user' | 'assistant'; content: string } =>
               typeof item === 'object' &&
               item !== null &&
-              ('role' in item && (item.role === 'user' || item.role === 'assistant')) &&
-              ('content' in item && typeof item.content === 'string')
+              'role' in item &&
+              (item.role === 'user' || item.role === 'assistant') &&
+              'content' in item &&
+              typeof item.content === 'string'
           )
           .map((item) => ({
             role: item.role,
@@ -317,19 +418,24 @@ export function createApiRouter(): express.Router {
     const scanContext = scanId ? dbRepository.getScanById(scanId) : undefined;
 
     try {
-      const reply = await generateFarmingAssistantReply({
+      const structured = await generateFarmingAssistantReply({
         message,
         language,
         history,
         scanContext,
       });
 
-      res.json({
-        reply,
-        language,
+      const payload: AssistantReplyPayload = {
+        reply: structured.answer,
+        follow_up_questions: structured.follow_up_questions,
+        uncertainty_note: structured.uncertainty_note,
+        expert_referral_needed: structured.expert_referral_needed,
+        language: structured.detected_language,
         scan_context_id: scanContext?.id ?? null,
         timestamp: new Date().toISOString(),
-      });
+      };
+
+      res.json(payload);
     } catch (err) {
       const classified = classifyGeminiError(err);
       res.status(classified.status).json({
